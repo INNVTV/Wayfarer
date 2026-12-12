@@ -82,6 +82,9 @@ public sealed class PairHost : IAsyncDisposable
     }
 }
 
+/// <summary>Outcome of checking a pair's settings: a problem to show, or null when everything works.</summary>
+public sealed record TestResult(string? Problem, bool ContainerMissing);
+
 /// <summary>Owns the configuration and all running folder pairs. The tray app is a thin shell over this.</summary>
 public sealed class WayfarerService : IAsyncDisposable
 {
@@ -135,33 +138,43 @@ public sealed class WayfarerService : IAsyncDisposable
         try { Changed?.Invoke(); } catch { }
     }
 
-    /// <summary>Checks settings and credentials without changing anything. Returns a problem or null.</summary>
-    public async Task<string?> TestAsync(SyncPairConfig pair, string accountKey, CancellationToken ct = default)
+    /// <summary>Checks settings and credentials without changing anything.</summary>
+    public async Task<TestResult> TestAsync(SyncPairConfig pair, string accountKey, CancellationToken ct = default)
     {
         var problem = PairValidation.Validate(pair, Config.Pairs) ?? FolderChecks.Check(pair);
-        if (problem is not null) return problem;
+        if (problem is not null) return new TestResult(problem, false);
         try
         {
             Convert.FromBase64String(accountKey.Trim());
         }
-        catch (FormatException) { return "The account key does not look right. Paste key1 or key2 from the storage account's Access keys page."; }
+        catch (FormatException)
+        {
+            return new TestResult("The account key does not look right. Paste key1 or key2 from the storage account's Access keys page.", false);
+        }
         try
         {
-            var remote = new AzureBlobRemoteStore(pair.AccountName, accountKey.Trim(), pair.Container, pair.Prefix, pair.EndpointSuffix);
-            await remote.TestAsync(ct);
-            return null;
+            await Store(pair, accountKey).TestAsync(ct);
+            return new TestResult(null, false);
         }
-        catch (Exception e) { return e.Message; }
+        catch (RemoteContainerMissingException e) { return new TestResult(e.Message, true); }
+        catch (Exception e) { return new TestResult(e.Message, false); }
     }
+
+    static AzureBlobRemoteStore Store(SyncPairConfig pair, string accountKey) =>
+        new(pair.AccountName, accountKey.Trim(), pair.Container, pair.Prefix, pair.EndpointSuffix);
+
+    public Task CreateContainerAsync(SyncPairConfig pair, string accountKey, CancellationToken ct = default) =>
+        Store(pair, accountKey).CreateContainerAsync(ct);
+
+    public string GetAccountKey(SyncPairConfig pair) => _protector.Unprotect(pair.ProtectedKey);
 
     public async Task AddPairAsync(SyncPairConfig pair, string accountKey)
     {
         pair.ProtectedKey = _protector.Protect(accountKey.Trim());
         Config.Pairs.Add(pair);
         _store.Save(Config);
-        StartHost(pair);
+        await Task.Run(() => StartHost(pair));
         Raise();
-        await Task.CompletedTask;
     }
 
     /// <summary>Changes name, key, poll interval or pause state. Folder and container are fixed for a pair.</summary>
@@ -172,7 +185,7 @@ public sealed class WayfarerService : IAsyncDisposable
         change(pair);
         if (!string.IsNullOrWhiteSpace(newAccountKey)) pair.ProtectedKey = _protector.Protect(newAccountKey.Trim());
         _store.Save(Config);
-        StartHost(pair);
+        await Task.Run(() => StartHost(pair));
         Raise();
     }
 
@@ -191,7 +204,7 @@ public sealed class WayfarerService : IAsyncDisposable
     {
         var pair = Config.Pairs.First(p => p.Id == pairId);
         await StopHostAsync(pairId);
-        if (pair.Mode == SyncMode.OnDemand) DetachSyncRoot(pair);
+        if (pair.Mode == SyncMode.OnDemand) await Task.Run(() => DetachSyncRoot(pair));
         Config.Pairs.Remove(pair);
         _store.Save(Config);
         foreach (var file in new[] { "", "-wal", "-shm" })

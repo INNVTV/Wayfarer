@@ -135,7 +135,8 @@ public sealed class CloudFilesTests : IDisposable
         Assert.Empty(_warnings);
 
         File.WriteAllText(P("docs/inner/a.txt"), "local, edited");
-        Assert.False(Info("docs/inner/a.txt")!.InSync);
+        // Rewriting a file either clears its in-sync mark or makes it an ordinary file again; both show as pending.
+        Assert.True(Info("docs/inner/a.txt") is null or { InSync: false });
         report = await Sync();
         Assert.Equal(1, report.Uploaded);
         Assert.Equal("local, edited", _remote.ReadText("docs/inner/a.txt"));

@@ -42,6 +42,12 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
         catch (Exception e) when (e is not OperationCanceledException) { throw Translate(e, _container.Name); }
     }
 
+    public async Task CreateContainerAsync(CancellationToken ct)
+    {
+        try { await _container.CreateIfNotExistsAsync(cancellationToken: ct); }
+        catch (Exception e) when (e is not OperationCanceledException) { throw Translate(e, _container.Name); }
+    }
+
     public async IAsyncEnumerable<RemoteItem> ListAsync([EnumeratorCancellation] CancellationToken ct)
     {
         var pages = _container.GetBlobsAsync(BlobTraits.Metadata, BlobStates.None, _prefix.Length > 0 ? _prefix : null, ct);
@@ -178,7 +184,7 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
         return e.Status switch
         {
             412 or 409 => new RemotePreconditionFailedException($"{path}: changed in the container ({e.ErrorCode})", e),
-            404 when e.ErrorCode == "ContainerNotFound" => new IOException("The container does not exist in this storage account.", e),
+            404 when e.ErrorCode == "ContainerNotFound" => new RemoteContainerMissingException("The container does not exist in this storage account.", e),
             404 => new RemoteNotFoundException($"{path}: not found in the container ({e.ErrorCode})", e),
             403 => new UnauthorizedAccessException("Azure rejected the account name or key (403 " + e.ErrorCode + ").", e),
             0 or >= 500 => new RemoteUnavailableException("Cannot reach the storage account: " + e.Message.Split('\n')[0], e),

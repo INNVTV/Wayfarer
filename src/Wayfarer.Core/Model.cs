@@ -47,6 +47,8 @@ public sealed class SyncReport
 public class RemotePreconditionFailedException(string message, Exception? inner = null) : Exception(message, inner);
 /// <summary>The storage service cannot be reached right now.</summary>
 public class RemoteUnavailableException(string message, Exception? inner = null) : IOException(message, inner);
+/// <summary>The container named in the settings does not exist.</summary>
+public class RemoteContainerMissingException(string message, Exception? inner = null) : IOException(message, inner);
 public class RemoteNotFoundException(string message, Exception? inner = null) : Exception(message, inner);
 /// <summary>The local file changed between scanning and applying a change. The next pass sorts it out.</summary>
 public class LocalChangedException(string message) : Exception(message);

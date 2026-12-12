@@ -54,7 +54,9 @@ public sealed class ConfigStore
 
     public ConfigStore(string? directory = null)
     {
-        Directory = directory ?? Path.Combine(
+        // WAYFARER_CONFIG_DIR lets tests and side-by-side setups use a separate profile.
+        var overridden = Environment.GetEnvironmentVariable("WAYFARER_CONFIG_DIR");
+        Directory = directory ?? (string.IsNullOrWhiteSpace(overridden) ? null : overridden) ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wayfarer");
     }
 

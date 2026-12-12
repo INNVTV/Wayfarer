@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Wayfarer.App/Wayfarer.App.csproj" />
     <Project Path="src/Wayfarer.Core/Wayfarer.Core.csproj" />
     <Project Path="src/Wayfarer.Windows/Wayfarer.Windows.csproj" />
   </Folder>
