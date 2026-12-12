@@ -226,7 +226,7 @@ public class EngineTests
         f.Write("one/a.txt", "1");
         f.Write("two/deep/b.txt", "2");
         await f.Sync();
-        Assert.True(f.Remote.Exists("one"));
+        Assert.False(f.Remote.Exists("one")); // a folder with content needs no marker
 
         Directory.Delete(f.P("one"), true);
         foreach (var p in f.Remote.Paths.Where(p => p.StartsWith("two"))) f.Remote.Remove(p);
@@ -251,6 +251,107 @@ public class EngineTests
         Assert.True(Directory.Exists(f.P("photos")));
         Assert.False(f.Remote.Exists("photos/a.jpg"));
         Assert.True(f.Remote.Exists("photos")); // kept as a folder marker
+    }
+
+    [Fact]
+    public async Task Folders_with_content_get_no_marker()
+    {
+        using var f = new Fixture();
+        f.Write("docs/sub/b.txt", "world");
+        Directory.CreateDirectory(f.P("outer/inner")); // only the empty leaf needs a marker
+
+        await f.Sync();
+        await f.Sync();
+
+        Assert.Equal(new[] { "docs/sub/b.txt", "outer/inner" }, f.Remote.Paths);
+    }
+
+    [Fact]
+    public async Task Marker_is_removed_once_the_folder_has_a_file_and_returns_when_it_is_empty_again()
+    {
+        using var f = new Fixture();
+        Directory.CreateDirectory(f.P("box"));
+        await f.Sync();
+        Assert.True(f.Remote.Exists("box"));
+
+        f.Write("box/a.txt", "1");
+        await f.Sync();
+        Assert.Equal(new[] { "box/a.txt" }, f.Remote.Paths);
+
+        File.Delete(f.P("box/a.txt"));
+        await f.Sync();
+        await f.Sync();
+        Assert.Equal(new[] { "box" }, f.Remote.Paths);
+        Assert.True(Directory.Exists(f.P("box")));
+    }
+
+    [Fact]
+    public async Task Markers_from_other_tools_are_left_alone()
+    {
+        using var f = new Fixture();
+        f.Remote.PutForeignMarker("archive");
+        f.Remote.PutText("archive/a.txt", "1");
+
+        await f.Sync();
+        f.Write("archive/b.txt", "2");
+        await f.Sync();
+        await f.Sync();
+
+        Assert.True(f.Remote.Exists("archive"));
+        Assert.True(Directory.Exists(f.P("archive")));
+    }
+
+    [Fact]
+    public async Task Folder_changes_reach_a_second_pc()
+    {
+        using var a = new Fixture();
+        using var b = new Fixture(a.Remote);
+        a.Write("plans/keel.txt", "1");
+        a.Write("plans/old/ribs.txt", "2");
+        Directory.CreateDirectory(a.P("empty"));
+        await a.Sync();
+        await b.Sync();
+        Assert.Equal("2", b.Read("plans/old/ribs.txt"));
+        Assert.True(Directory.Exists(b.P("empty")));
+
+        // Emptying a folder on one PC keeps it, empty, on both.
+        File.Delete(a.P("plans/old/ribs.txt"));
+        await a.Sync();
+        await b.Sync();
+        await b.Sync();
+        Assert.True(Directory.Exists(a.P("plans/old")));
+        Assert.True(Directory.Exists(b.P("plans/old")));
+        Assert.False(b.Exists("plans/old/ribs.txt"));
+
+        // Putting a file into the other PC's empty folder works and drops the marker.
+        b.Write("empty/note.txt", "3");
+        await b.Sync();
+        await a.Sync();
+        Assert.Equal("3", a.Read("empty/note.txt"));
+        Assert.False(a.Remote.Exists("empty"));
+
+        // Deleting a folder that has files removes it on both.
+        Directory.Delete(a.P("plans"), true);
+        await a.Sync();
+        await b.Sync();
+        await b.Sync();
+        Assert.False(b.Exists("plans"));
+        Assert.DoesNotContain(a.Remote.Paths, p => p.StartsWith("plans"));
+        await a.Sync();
+        Assert.False(a.Exists("plans"));
+
+        // Deleting an empty subfolder leaves its parent in place on both.
+        Directory.CreateDirectory(a.P("outer/inner"));
+        await a.Sync();
+        await b.Sync();
+        Directory.Delete(a.P("outer/inner"));
+        await a.Sync();
+        await a.Sync();
+        await b.Sync();
+        await b.Sync();
+        Assert.True(Directory.Exists(a.P("outer")));
+        Assert.True(Directory.Exists(b.P("outer")));
+        Assert.False(b.Exists("outer/inner"));
     }
 
     [Fact]

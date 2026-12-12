@@ -123,9 +123,10 @@ files, they are merged, and nothing is deleted on the first sync.
 
 ## Good to know
 
-- **Empty folders.** Blob Storage has no real folders, so Wayfarer stores an empty folder as a
-  zero byte blob with the folder's name. Azure's own tools use the same convention. Leave these
-  markers in place.
+- **Empty folders.** Blob Storage has no real folders; a folder exists there only through the files
+  inside it. Wayfarer writes a tiny zero-byte marker blob only for a folder that is empty, and removes
+  it again once the folder has a file. Existing containers sync as they are, and markers written by
+  other tools are left alone.
 - **Account keys are powerful.** A storage account key gives full access to the whole account.
   Consider a storage account used only for the folders you sync.
 - **Another PC.** Keys are tied to your Windows account on one PC. Enter the key again when you

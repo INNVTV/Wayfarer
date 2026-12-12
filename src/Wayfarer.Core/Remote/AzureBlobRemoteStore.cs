@@ -11,6 +11,10 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
 {
     public const string FolderMetadataKey = "hdi_isfolder";
     public const string MtimeMetadataKey = "wayfarer_mtime";
+    /// <summary>Marks a folder marker as created by Wayfarer, so it may be removed once the folder has content.</summary>
+    public const string OwnMarkerMetadataKey = "wayfarer_folder";
+
+    static bool IsOwn(IDictionary<string, string>? metadata) => metadata is not null && metadata.ContainsKey(OwnMarkerMetadataKey);
 
     readonly BlobContainerClient _container;
     readonly string _prefix;
@@ -65,7 +69,7 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
             yield return new RemoteItem(name, isDir, b.Properties.ContentLength ?? 0,
                 b.Properties.ETag is { } tag ? Norm(tag) : "", b.Properties.LastModified ?? DateTimeOffset.MinValue,
                 b.Properties.ContentHash is { Length: > 0 } h ? Convert.ToBase64String(h) : null,
-                ParseMtime(b.Metadata));
+                ParseMtime(b.Metadata), isDir && IsOwn(b.Metadata));
         }
     }
 
@@ -80,7 +84,8 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
             var p = (await Blob(path).GetPropertiesAsync(cancellationToken: ct)).Value;
             var isDir = p.Metadata.TryGetValue(FolderMetadataKey, out var v) && string.Equals(v, "true", StringComparison.OrdinalIgnoreCase);
             return new RemoteItem(path, isDir, p.ContentLength, Norm(p.ETag), p.LastModified,
-                p.ContentHash is { Length: > 0 } h ? Convert.ToBase64String(h) : null, ParseMtime(p.Metadata));
+                p.ContentHash is { Length: > 0 } h ? Convert.ToBase64String(h) : null, ParseMtime(p.Metadata),
+                isDir && IsOwn(p.Metadata));
         }
         catch (RequestFailedException e) when (e.Status == 404) { return null; }
         catch (Exception e) when (e is not OperationCanceledException) { throw Translate(e, path); }
@@ -150,11 +155,11 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
         {
             var options = new BlobUploadOptions
             {
-                Metadata = new Dictionary<string, string> { [FolderMetadataKey] = "true" },
+                Metadata = new Dictionary<string, string> { [FolderMetadataKey] = "true", [OwnMarkerMetadataKey] = "1" },
                 Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All },
             };
             var info = (await Blob(path).UploadAsync(new MemoryStream(), options, ct)).Value;
-            return new RemoteItem(path, true, 0, Norm(info.ETag), info.LastModified, null, null);
+            return new RemoteItem(path, true, 0, Norm(info.ETag), info.LastModified, null, null, true);
         }
         catch (RequestFailedException e) when (e.Status is 409 or 412)
         {

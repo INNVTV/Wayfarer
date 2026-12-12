@@ -97,7 +97,9 @@ public sealed class InMemoryRemoteStore : IRemoteStore
         lock (_lock)
         {
             if (_blobs.TryGetValue(path, out var b) && b.Item.IsDirectory) return Task.FromResult(b.Item);
-            return Task.FromResult(Put(path, [], null, true));
+            var item = Put(path, [], null, true) with { OwnMarker = true };
+            _blobs[path] = new Blob([], item);
+            return Task.FromResult(item);
         }
     }
 
@@ -121,6 +123,8 @@ public sealed class InMemoryRemoteStore : IRemoteStore
         lock (_lock) return Put(path, System.Text.Encoding.UTF8.GetBytes(text), mtimeTicks, false);
     }
     public RemoteItem PutBytes(string path, byte[] data) { lock (_lock) return Put(path, data, null, false); }
+    /// <summary>A folder marker written by another tool.</summary>
+    public RemoteItem PutForeignMarker(string path) { lock (_lock) return Put(path, [], null, true); }
     public void Remove(string path) { lock (_lock) _blobs.Remove(path); }
     public bool Exists(string path) { lock (_lock) return _blobs.ContainsKey(path); }
     public string? ReadText(string path)
