@@ -220,8 +220,16 @@ jobs:
             Start-Sleep -Seconds 15
             ShotWindow "readme-add"
             Quit-App
-            $env:WAYFARER_UI_TEST = ""
-            Get-Content "$env:RUNNER_TEMP\wf-demo\wayfarer.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+            # The panel that opens from the tray icon, and the tray icon drawn in each state.
+            $env:WAYFARER_UI_TEST = "flyout"
+            $env:WAYFARER_ICON_DUMP = "$PWD\shots"
+            Start-Process $exe
+            Start-Sleep -Seconds 15
+            ShotWindow "readme-flyout"
+            Shot "readme-flyout-desktop"
+            Quit-App
+            $env:WAYFARER_UI_TEST = ""; $env:WAYFARER_ICON_DUMP = ""
+            Get-ChildItem shots\tray-*.png | ForEach-Object { Emit $_.BaseName }
           } catch {
             Write-Output "::warning title=demo screenshots::$($_.Exception.Message)"
             $env:WAYFARER_UI_TEST = ""; $env:WAYFARER_THEME = ""

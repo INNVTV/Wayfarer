@@ -87,6 +87,9 @@ public sealed class ActivityVm
     public string Kind { get; init; } = "";
     public string Text { get; init; } = "";
     public Brush Brush { get; init; } = Brushes.Gray;
+    /// <summary>File name only, for narrow lists.</summary>
+    public string Short { get; init; } = "";
+    public string ShortTime { get; init; } = "";
 
     public static ActivityVm From(string pair, SyncActivity a)
     {
@@ -102,6 +105,11 @@ public sealed class ActivityVm
             _ => ("Info", "Muted"),
         };
         var text = a.Path + (a.Message is null ? "" : "  -  " + a.Message) + "   (" + pair + ")";
-        return new ActivityVm { Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key) };
+        var name = a.Path.Length > 0 ? a.Path[(a.Path.LastIndexOf('/') + 1)..] : a.Message ?? pair;
+        return new ActivityVm
+        {
+            Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key),
+            Short = name, ShortTime = a.Time.LocalDateTime.ToString("t"),
+        };
     }
 }
