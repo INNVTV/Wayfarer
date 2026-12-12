@@ -86,16 +86,26 @@
                     <ItemsControl x:Name="RecentList" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Kind}" Foreground="{Binding Brush}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Short}" Margin="7,0,8,0" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding ShortTime}" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                                </Grid>
+                                <DockPanel Margin="0,3" ToolTip="{Binding Text}">
+                                    <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                                             ToolTip="{Binding Kind}">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="{Binding Icon}" Stroke="{Binding IconBrush}" StrokeThickness="1.25"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ShortTime}" Foreground="{DynamicResource Muted}" FontSize="12"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MaxWidth="200"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Short}" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Folder}" Foreground="{DynamicResource Muted}" FontSize="12.5"
+                                                   Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

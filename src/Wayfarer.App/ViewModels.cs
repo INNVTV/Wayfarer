@@ -93,6 +93,24 @@ public sealed class ActivityVm
     /// <summary>File name only, for narrow lists.</summary>
     public string Short { get; init; } = "";
     public string ShortTime { get; init; } = "";
+    /// <summary>The synced folder's name, shown beside the file in the tray panel.</summary>
+    public string Folder { get; init; } = "";
+    /// <summary>A small line icon for the tray panel: arrow up, arrow down, cross, or a warning triangle (16 x 16 units).</summary>
+    public Geometry Icon { get; init; } = Geometry.Empty;
+    public Brush IconBrush { get; init; } = Brushes.Gray;
+
+    static readonly Geometry Up = Frozen("M8,13 V3.5 M4,7 L8,3 L12,7");
+    static readonly Geometry Down = Frozen("M8,3 V12.5 M4,9 L8,13 L12,9");
+    static readonly Geometry Cross = Frozen("M4,4 L12,12 M12,4 L4,12");
+    static readonly Geometry Alert = Frozen("M8,2.8 L14,13 H2 Z M8,6.8 V9.6 M8,11.3 V11.4");
+    static readonly Geometry Dot = Frozen("M8,7.6 V8.4");
+
+    static Geometry Frozen(string data)
+    {
+        var g = Geometry.Parse(data);
+        g.Freeze();
+        return g;
+    }
 
     public static ActivityVm From(string pair, SyncActivity a)
     {
@@ -109,8 +127,18 @@ public sealed class ActivityVm
         };
         var text = a.Path + (a.Message is null ? "" : "  -  " + a.Message) + "   (" + pair + ")";
         var name = a.Path.Length > 0 ? a.Path[(a.Path.LastIndexOf('/') + 1)..] : a.Message ?? pair;
+        var (icon, iconKey) = a.Kind switch
+        {
+            ActivityKind.Uploaded => (Up, "Busy"),
+            ActivityKind.Downloaded => (Down, "Ok"),
+            ActivityKind.DeletedLocal or ActivityKind.DeletedRemote => (Cross, "Err"),
+            ActivityKind.Conflict or ActivityKind.Warning => (Alert, "Warn"),
+            ActivityKind.Error => (Alert, "Err"),
+            _ => (Dot, "Muted"),
+        };
         return new ActivityVm
         {
+            Folder = pair, Icon = icon, IconBrush = Theme.Get(iconKey),
             Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key),
             Short = name, ShortTime = a.Time.LocalDateTime.Date == DateTime.Today ? a.Time.LocalDateTime.ToString("t") : a.Time.LocalDateTime.ToString("MMM d"),
         };
