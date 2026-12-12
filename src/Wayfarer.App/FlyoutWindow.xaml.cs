@@ -49,6 +49,10 @@ public partial class FlyoutWindow : Window
         Show();
         Place();
         Activate();
+        // Start clean each time: no button keeps the focus ring or the hover highlight from the last visit.
+        System.Windows.Input.Keyboard.ClearFocus();
+        System.Windows.Input.FocusManager.SetFocusedElement(this, null);
+        System.Windows.Input.Mouse.Synchronize();
     }
 
     void Dismiss()
