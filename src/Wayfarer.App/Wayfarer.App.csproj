@@ -14,7 +14,7 @@
     <RootNamespace>Wayfarer.App</RootNamespace>
     <ApplicationIcon>Assets\wayfarer.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <Product>Wayfarer</Product>
     <Company>INNVTV</Company>
     <Description>Wayfarer - Azure Blob Storage folder sync</Description>
