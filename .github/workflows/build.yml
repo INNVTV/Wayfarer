@@ -256,8 +256,22 @@ jobs:
           path: shots/*.png
           if-no-files-found: ignore
 
-      - name: Publish release
+      # A published installer is never replaced: a version that already has a release is left alone.
+      - name: Check for an existing release
+        id: existing
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases/tags/v$env:WAYFARER_VERSION" *> $null
+          $found = $LASTEXITCODE -eq 0
+          "found=$($found.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($found) { Write-Output "::notice::Release v$env:WAYFARER_VERSION already exists; not publishing again." }
+          $global:LASTEXITCODE = 0
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.existing.outputs.found != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.WAYFARER_VERSION }}
