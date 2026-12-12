@@ -92,7 +92,7 @@ sealed class TrayIcon : IDisposable
             "warn" => Drawing.Color.FromArgb(0xF5, 0xB0, 0x41),
             _ => Drawing.Color.FromArgb(0xFF, 0x6B, 0x81),
         };
-        float d = Math.Max(8f, size * 0.56f), x = size - d, y = size - d;
+        float d = Math.Max(8f, size * 0.48f), x = size - d, y = size - d;
         using (var rim = new Drawing.SolidBrush(Drawing.Color.FromArgb(0x1C, 0x1A, 0x17))) g.FillEllipse(rim, x - 1, y - 1, d + 1, d + 1);
         using (var fill = new Drawing.SolidBrush(color)) g.FillEllipse(fill, x, y, d - 1, d - 1);
         // A mark inside the badge, when there is room for one.

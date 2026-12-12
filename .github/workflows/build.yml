@@ -205,8 +205,19 @@ jobs:
             Set-Content "$env:RUNNER_TEMP\wf-demo\config.json" ("{`"Pairs`":[" + ($dpairs -join ",") + "],`"StartWithWindows`":false}")
             $env:WAYFARER_CONFIG_DIR = "$env:RUNNER_TEMP\wf-demo"
 
+            # First start: everything syncs, so the panel that opens from the tray icon has activity to show.
+            # The tray icon is also written out in each of its states.
+            $env:WAYFARER_UI_TEST = "flyout"
+            $env:WAYFARER_ICON_DUMP = "$PWD\shots"
             Start-Process $exe
             Start-Sleep -Seconds 30
+            ShotWindow "readme-flyout"
+            Shot "readme-flyout-desktop"
+            Quit-App
+            $env:WAYFARER_UI_TEST = ""; $env:WAYFARER_ICON_DUMP = ""
+
+            Start-Process $exe
+            Start-Sleep -Seconds 20
             ShotWindow "readme-dark" (Get-Process Wayfarer | Select-Object -First 1).MainWindowHandle
             Start-Process explorer.exe "`"$demo\Sagas`""
             Start-Sleep -Seconds 12
@@ -224,15 +235,6 @@ jobs:
             Start-Sleep -Seconds 15
             ShotWindow "readme-add"
             Quit-App
-            # The panel that opens from the tray icon, and the tray icon drawn in each state.
-            $env:WAYFARER_UI_TEST = "flyout"
-            $env:WAYFARER_ICON_DUMP = "$PWD\shots"
-            Start-Process $exe
-            Start-Sleep -Seconds 15
-            ShotWindow "readme-flyout"
-            Shot "readme-flyout-desktop"
-            Quit-App
-            $env:WAYFARER_UI_TEST = ""; $env:WAYFARER_ICON_DUMP = ""
             Get-ChildItem shots\tray-*.png | ForEach-Object { Emit $_.BaseName }
           } catch {
             Write-Output "::warning title=demo screenshots::$($_.Exception.Message)"

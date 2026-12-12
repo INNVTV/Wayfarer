@@ -96,7 +96,7 @@ public partial class App : Application
             {
                 Directory.CreateDirectory(dump);
                 foreach (var badge in new[] { "", "busy", "paused", "warn", "err" })
-                    foreach (var size in new[] { 16, 32 })
+                    foreach (var size in new[] { 16, 32, 64 })
                     {
                         using var bitmap = TrayIcon.Render(size, badge);
                         bitmap.Save(Path.Combine(dump, $"tray-{(badge.Length == 0 ? "ok" : badge)}-{size}.png"));

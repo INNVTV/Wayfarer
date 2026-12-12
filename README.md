@@ -37,10 +37,6 @@ Files can be online-only: they show in File Explorer with their real name and si
 the moment you open them. Right-click any file or folder for **Always keep on this device** or
 **Free up space**, the same way OneDrive works.
 
-<p align="center">
-  <img src="docs/images/explorer.png" width="760" alt="A Wayfarer folder in File Explorer with status icons">
-</p>
-
 ### A different storage account for every folder
 
 Each folder has its own account name, key, container and optional subfolder inside the container.
@@ -64,6 +60,20 @@ Sync a work folder to one account and a personal archive to another, side by sid
 
 Account keys are encrypted with Windows data protection for your Windows account before they are
 saved. They are never written as plain text, never logged, and only travel to Azure over HTTPS.
+
+### Everything at a glance from the taskbar
+
+Click the Wayfarer icon in the notification area for a small panel with every folder, what is
+happening now, recent activity and the main actions. The icon itself carries a badge when
+Wayfarer is syncing, paused, waiting for you or has a problem.
+
+<p align="center">
+  <img src="docs/images/flyout.png" width="400" alt="The panel that opens from the notification area icon">
+</p>
+
+<p align="center">
+  <img src="docs/images/tray-states.png" width="560" alt="The tray icon when up to date, syncing, paused, needing attention and with a problem">
+</p>
 
 ### Stays out of the way
 
@@ -150,6 +160,10 @@ dotnet publish src/Wayfarer.App -c Release -r win-x64 --self-contained -o publis
 
 The installer is built with Inno Setup from `installer/Wayfarer.iss`. Every push runs the tests on
 Linux and Windows, builds the installer, and installs, runs and uninstalls it.
+
+## Credits
+
+Wayfarer is made by [INNVTV](https://github.com/INNVTV).
 
 ## Licence
 
