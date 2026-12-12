@@ -28,7 +28,7 @@ public sealed class CloudFilesTests : IDisposable
     public CloudFilesTests(ITestOutputHelper output)
     {
         _out = output;
-        _root = Path.Combine(Path.GetTempPath(), "wayfarer-cf-" + _pairId);
+        _root = Path.Combine(TestBase, "wayfarer-cf-" + _pairId);
         Directory.CreateDirectory(_root);
         SyncRoots.Register(_pairId, _root, "Wayfarer test", @"%SystemRoot%\system32\imageres.dll,-1043");
         _local = new CloudFilesReplica(_root) { Warning = (p, e) => { lock (_warnings) _warnings.Add(p + ": " + e.Message); } };
@@ -45,6 +45,10 @@ public sealed class CloudFilesTests : IDisposable
         try { SyncRoots.Unregister(_pairId); } catch { }
         try { Directory.Delete(_root, true); } catch { }
     }
+
+    /// <summary>Outside AppData, because Wayfarer refuses to sync system folders.</summary>
+    static string TestBase => Environment.GetEnvironmentVariable("RUNNER_TEMP") is { Length: > 0 } t
+        ? t : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "WayfarerTests");
 
     string P(string rel) => Path.Combine(_root, rel.Replace('/', '\\'));
 
@@ -128,6 +132,7 @@ public sealed class CloudFilesTests : IDisposable
         Assert.Equal("local", _remote.ReadText("docs/inner/a.txt"));
         Assert.True(Info("docs/inner/a.txt")!.InSync);
         Assert.True(Info("docs")!.InSync);
+        Assert.Empty(_warnings);
 
         File.WriteAllText(P("docs/inner/a.txt"), "local, edited");
         Assert.False(Info("docs/inner/a.txt")!.InSync);
@@ -180,7 +185,9 @@ public sealed class CloudFilesTests : IDisposable
         Assert.Equal(0, _remote.DownloadCalls);
         Assert.False(_remote.Exists("old/name.txt"));
         Assert.Equal("payload", _remote.ReadText("new/renamed.txt"));
+        Assert.True(Info("new/renamed.txt")!.InSync);
         Assert.Equal("payload", File.ReadAllText(P("new/renamed.txt")));
+        Assert.Empty(_warnings);
     }
 
     [Fact]
@@ -254,12 +261,14 @@ public sealed class CloudFilesTests : IDisposable
         Directory.CreateDirectory(P("nested"));
         var nested = new SyncPairConfig { LocalPath = P("nested"), Mode = SyncMode.OnDemand };
         var parent = new SyncPairConfig { LocalPath = Path.GetDirectoryName(_root)!, Mode = SyncMode.FullCopy };
-        var fine = new SyncPairConfig { LocalPath = Path.Combine(Path.GetTempPath(), "wayfarer-free-" + _pairId), Mode = SyncMode.OnDemand };
+        var fine = new SyncPairConfig { LocalPath = Path.Combine(TestBase, "wayfarer-free-" + _pairId), Mode = SyncMode.OnDemand };
 
         _out.WriteLine("nested: " + FolderChecks.Check(nested));
         _out.WriteLine("parent: " + FolderChecks.Check(parent));
         _out.WriteLine("fine: " + FolderChecks.Check(fine));
         Assert.Contains("overlaps", FolderChecks.Check(nested));
+        Assert.Null(FolderChecks.Check(fine));
+        Assert.NotNull(FolderChecks.Check(new SyncPairConfig { LocalPath = Path.GetTempPath(), Mode = SyncMode.FullCopy }));
         Assert.NotNull(FolderChecks.Check(parent));
         Assert.NotNull(FolderChecks.Check(new SyncPairConfig { LocalPath = @"C:\", Mode = SyncMode.FullCopy }));
         Assert.NotNull(FolderChecks.Check(new SyncPairConfig { LocalPath = @"\\server\share\x", Mode = SyncMode.FullCopy }));

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B1D73"/>
+      <stop offset="1" stop-color="#170A2E"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B794F6"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3CC6B"/>
+      <stop offset="1" stop-color="#C68E2B"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="8" y="8" width="240" height="240" rx="52"/></clipPath>
+    <clipPath id="sailclip"><path d="M70 50 Q128 38 186 50 Q176 96 186 140 Q128 150 70 140 Q80 96 70 50 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+  <rect x="8" y="8" width="240" height="240" fill="url(#sky)"/>
+  <circle cx="212" cy="46" r="13" fill="#F3E3B0" opacity="0.9"/>
+  <!-- mast and yard -->
+  <rect x="124" y="34" width="8" height="140" rx="3" fill="#E9C46A"/>
+  <rect x="62" y="44" width="132" height="8" rx="4" fill="#E9C46A"/>
+  <!-- striped sail -->
+  <path d="M70 50 Q128 38 186 50 Q176 96 186 140 Q128 150 70 140 Q80 96 70 50 Z" fill="#F4EEFF"/>
+  <g clip-path="url(#sailclip)" fill="url(#sail)">
+    <rect x="84" y="30" width="18" height="130"/>
+    <rect x="119" y="30" width="18" height="130"/>
+    <rect x="154" y="30" width="18" height="130"/>
+  </g>
+  <!-- hull with dragon prow and curled stern -->
+  <path d="M30 150 Q34 128 22 112 Q44 116 50 140 L56 160 Q128 186 200 160 L206 140 Q208 112 232 100 Q226 86 212 92 Q204 76 222 70 Q246 72 244 100 Q240 126 226 150 Q216 196 178 204 L78 204 Q44 196 30 150 Z" fill="url(#hull)"/>
+  <circle cx="228" cy="88" r="3.4" fill="#2A1450"/>
+  <!-- shields -->
+  <g stroke="#2A1450" stroke-width="3">
+    <circle cx="84" cy="178" r="13" fill="#8B5CF6"/>
+    <circle cx="113" cy="184" r="13" fill="#F4EEFF"/>
+    <circle cx="143" cy="184" r="13" fill="#8B5CF6"/>
+    <circle cx="172" cy="178" r="13" fill="#F4EEFF"/>
+  </g>
+  <g fill="#2A1450">
+    <circle cx="84" cy="178" r="3.5"/><circle cx="113" cy="184" r="3.5"/><circle cx="143" cy="184" r="3.5"/><circle cx="172" cy="178" r="3.5"/>
+  </g>
+  <!-- waves -->
+  <path d="M8 214 q15 -12 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V248 H8 Z" fill="#7C4DE8" opacity="0.85"/>
+  <path d="M8 228 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V248 H8 Z" fill="#B794F6" opacity="0.55"/>
+  </g>
+</svg>

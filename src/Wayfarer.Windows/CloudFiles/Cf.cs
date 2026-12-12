@@ -3,6 +3,7 @@ using System.Text;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Storage.CloudFilters;
+using Windows.Win32.Storage.FileSystem;
 using Wayfarer.Core;
 
 namespace Wayfarer.Windows.CloudFiles;
@@ -27,7 +28,29 @@ internal static unsafe class Cf
         throw new IOException($"{what} failed: {inner?.Message ?? "error"} (0x{hr.Value:X8})", hr.Value);
     }
 
-    public static CfCloseHandleSafeHandle Open(string fullPath, bool write = true, bool exclusive = false)
+    /// <summary>
+    /// Opens a file or folder for Cloud Files calls. Folders use a Cloud Files handle; files use a plain
+    /// Win32 handle with WRITE_DAC (no data access, so nothing is downloaded and nothing is locked).
+    /// </summary>
+    public static SafeHandle Open(string fullPath, bool write = true)
+    {
+        if (Directory.Exists(fullPath)) return OpenProtected(fullPath, write, false);
+        const uint writeDac = 0x00040000, readAttributes = 0x80;
+        var handle = PInvoke.CreateFile(fullPath, write ? writeDac | readAttributes : readAttributes,
+            FILE_SHARE_MODE.FILE_SHARE_READ | FILE_SHARE_MODE.FILE_SHARE_WRITE | FILE_SHARE_MODE.FILE_SHARE_DELETE,
+            null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS, null);
+        if (handle.IsInvalid)
+        {
+            var error = Marshal.GetLastPInvokeError();
+            handle.Dispose();
+            throw new IOException($"Opening {fullPath} failed: {Marshal.GetPInvokeErrorMessage(error)}", error | unchecked((int)0x80070000));
+        }
+        return handle;
+    }
+
+    /// <summary>Cloud Files handle with an oplock; exclusive handles fail while another program has the file open.</summary>
+    public static SafeHandle OpenProtected(string fullPath, bool write = true, bool exclusive = false)
     {
         var flags = CF_OPEN_FILE_FLAGS.CF_OPEN_FILE_FLAG_NONE;
         if (write) flags |= CF_OPEN_FILE_FLAGS.CF_OPEN_FILE_FLAG_WRITE_ACCESS;

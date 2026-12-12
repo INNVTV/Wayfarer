@@ -52,15 +52,23 @@ public sealed class CloudFilesReplica : PlainLocalReplica, IDisposable
 
         var pinned = ((int)File.GetAttributes(full) & Cf.AttrPinned) != 0;
         bool dehydrated;
+        long onDisk;
         using (var handle = Cf.Open(full))
         {
             var info = Cf.GetInfo(handle);
             dehydrated = info is not null && info.OnDiskDataSize < current.Size;
-            if (dehydrated)
+            onDisk = info?.OnDiskDataSize ?? 0;
+        }
+        if (dehydrated)
+        {
+            // Online-only stand-in: point it at the new version, still without downloading.
+            if (onDisk > 0)
             {
-                // Online-only stand-in: point it at the new version, still without downloading.
-                Cf.Update(handle, Cf.Metadata(remote.Size, mtime), Cf.Identity(remote), dehydrate: true);
+                using var exclusive = Cf.OpenProtected(full, write: true, exclusive: true);
+                Cf.Dehydrate(exclusive);
             }
+            using var handle = Cf.Open(full);
+            Cf.Update(handle, Cf.Metadata(remote.Size, mtime), Cf.Identity(remote), dehydrate: false);
         }
         if (dehydrated) return Stat(path) ?? throw new IOException($"{path} vanished after updating its placeholder");
 
@@ -141,7 +149,11 @@ public sealed class CloudFilesReplica : PlainLocalReplica, IDisposable
         try
         {
             using var handle = Cf.Open(Full(path), write: false);
-            return Cf.GetInfo(handle) is { InSync: true } info ? Cf.ParseIdentity(info.Identity) : null;
+            if (Cf.GetInfo(handle) is not { } info) return null;
+            // An online-only file holds no local data, so it is by definition the blob it stands for.
+            // (Windows clears the in-sync mark when a file is moved, so that mark alone is not enough.)
+            var onlineOnly = info.OnDiskDataSize == 0 && new FileInfo(Full(path)).Length > 0;
+            return onlineOnly || info.InSync ? Cf.ParseIdentity(info.Identity) : null;
         }
         catch (Exception) { return null; }
     }
@@ -231,14 +243,14 @@ public sealed class CloudFilesReplica : PlainLocalReplica, IDisposable
         var synced = entry is not null && !entry.IsDirectory && entry.Size == file.Length &&
                      entry.LocalMtimeTicks == file.LastWriteTimeUtc.Ticks;
         if (!synced) return false; // never drop data that is not in the container yet
-        using (var handle = Cf.Open(file.FullName, write: true, exclusive: true))
+        using (var handle = Cf.OpenProtected(file.FullName, write: true, exclusive: true))
         {
             var info = Cf.GetInfo(handle);
             if (info is null || !info.InSync) return false;
             if (info.OnDiskDataSize > 0) Cf.Dehydrate(handle);
-            // "Free up space" is a one-time request: afterwards the file may be opened and kept again.
-            Cf.SetPin(handle, CF_PIN_STATE.CF_PIN_STATE_UNSPECIFIED, false);
         }
+        // "Free up space" is a one-time request: afterwards the file may be opened and kept again.
+        ResetPin(file.FullName);
         return true;
     }
 
@@ -265,7 +277,7 @@ public sealed class CloudFilesReplica : PlainLocalReplica, IDisposable
             {
                 try
                 {
-                    using var handle = Cf.Open(fullPath);
+                    using var handle = Cf.OpenProtected(fullPath);
                     Cf.Hydrate(handle);
                 }
                 catch (Exception e) { Warning?.Invoke(fullPath, e); }
