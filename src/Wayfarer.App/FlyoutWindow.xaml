@@ -81,6 +81,8 @@
             <Border x:Name="RecentPanel" Grid.Row="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="16,10,16,4">
                 <StackPanel>
                     <TextBlock Text="Recent" Foreground="{DynamicResource Gold}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="RecentEmpty" Text="No activity yet. Files you add, change or remove will show here."
+                               Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"/>
                     <ItemsControl x:Name="RecentList" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

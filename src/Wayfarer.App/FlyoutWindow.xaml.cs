@@ -99,7 +99,7 @@ public partial class FlyoutWindow : Window
 
         var recent = _service.RecentActivity.Take(4).Select(a => ActivityVm.From(a.Pair, a.Activity)).ToList();
         RecentList.ItemsSource = recent;
-        RecentPanel.Visibility = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        RecentEmpty.Visibility = recent.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     void SyncAll_Click(object sender, RoutedEventArgs e)
