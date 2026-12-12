@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wayfarer.Core/Wayfarer.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wayfarer.Core.Tests/Wayfarer.Core.Tests.csproj" />
+  </Folder>
+</Solution>
