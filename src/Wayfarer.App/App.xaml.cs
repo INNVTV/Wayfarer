@@ -88,7 +88,7 @@ public partial class App : Application
             if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "add" && _window is not null)
                 new PairDialog(_service, null) { Owner = _window }.Show();
             // And lets them flip the Light / Dark switch the way a click would.
-            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "theme") _window?.SwitchTheme(Theme.Dark);
+            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "theme") _window?.SwitchTheme(Theme.IsDark ? Theme.Light : Theme.Dark);
         }
         catch (Exception ex)
         {

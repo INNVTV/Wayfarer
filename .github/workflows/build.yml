@@ -103,42 +103,130 @@ jobs:
           $env:WAYFARER_CONFIG_DIR = $prof
 
           New-Item -ItemType Directory -Force shots | Out-Null
-          function Shot($name) {
-            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-            $bmp.Save("$PWD\shots\$name.png")
+          Add-Type -TypeDefinition '
+            using System; using System.Runtime.InteropServices;
+            public static class Win {
+              [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+              [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+              [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int size);
+            }'
+          function Emit($name) {
             # Echo the image into the log so it can be reviewed without downloading the artifact.
             $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\shots\$name.png"))
             for ($i = 0; $i * 2000 -lt $b64.Length; $i++) {
               Write-Output ("SHOT:" + $name + ":" + $b64.Substring($i * 2000, [Math]::Min(2000, $b64.Length - $i * 2000)))
             }
           }
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$PWD\shots\$name.png")
+            Emit $name
+          }
+          # A screenshot of one window only: $hwnd, or the window in front when none is given.
+          function ShotWindow($name, $hwnd) {
+            if (!$hwnd -or $hwnd -eq [IntPtr]::Zero) { $hwnd = [Win]::GetForegroundWindow() }
+            $r = New-Object Win+RECT
+            [void][Win]::DwmGetWindowAttribute($hwnd, 9, [ref]$r, 16)
+            $w = $r.R - $r.L; $h = $r.B - $r.T
+            if ($w -le 0 -or $h -le 0) { Write-Output "::warning::No window to capture for $name"; return }
+            $bmp = New-Object System.Drawing.Bitmap $w, $h
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($r.L, $r.T, 0, 0, (New-Object System.Drawing.Size $w, $h))
+            $bmp.Save("$PWD\shots\$name.png")
+            Emit $name
+          }
+          function Quit-App {
+            Start-Process $exe -ArgumentList "--quit" -Wait
+            Start-Sleep -Seconds 4
+            if (Get-Process Wayfarer -ErrorAction SilentlyContinue) { Write-Output "::error::Wayfarer did not quit on request"; exit 1 }
+          }
 
           Start-Process $exe
           Start-Sleep -Seconds 15
           Shot "main"
-          Start-Process $exe -ArgumentList "--quit" -Wait
-          Start-Sleep -Seconds 4
+          Quit-App
           $env:WAYFARER_UI_TEST = "add"
           Start-Process $exe
           Start-Sleep -Seconds 12
           Shot "dialog"
-          Start-Process $exe -ArgumentList "--quit" -Wait
-          Start-Sleep -Seconds 4
-          # Start in the default light theme, then flip the Light / Dark switch while the window is open.
+          Quit-App
+          # Start in the default dark theme, then flip the theme switch while the window is open.
           $env:WAYFARER_UI_TEST = "theme"
           Start-Process $exe
           Start-Sleep -Seconds 12
-          Shot "dark"
-          Start-Process $exe -ArgumentList "--quit" -Wait
-          Start-Sleep -Seconds 4
-          if (!(Select-String -Path "$prof\config.json" -Pattern '"Theme": "Dark"' -Quiet)) { Write-Output "::error::Switching to dark mode was not saved"; exit 1 }
-          if (Get-Process Wayfarer -ErrorAction SilentlyContinue) { Write-Output "::error::Wayfarer did not quit on request"; exit 1 }
+          Shot "switched"
+          Quit-App
+          $env:WAYFARER_UI_TEST = ""
+          if (!(Select-String -Path "$prof\config.json" -Pattern '"Theme": "Light"' -Quiet)) { Write-Output "::error::Switching the theme was not saved"; exit 1 }
           if (Test-Path "$prof\wayfarer.log") { Get-Content "$prof\wayfarer.log" }
           $log = "$env:LOCALAPPDATA\Wayfarer\wayfarer.log"
           if (Test-Path $log) { Write-Output ("::warning title=app-log::" + ((Get-Content $log -Raw) -replace "`r?`n", " // ").Substring(0, [Math]::Min(3000, (Get-Content $log -Raw).Length))) }
+          # Turn the first profile's folders back into ordinary folders before the next part.
+          Start-Process $exe -ArgumentList "--detach-all" -Wait
+
+          # Second profile: three healthy folders syncing with the Azurite emulator. This gives real
+          # screenshots for the README. Problems here are reported but do not fail the build.
+          try {
+            npm install -g azurite | Out-Null
+            Start-Process cmd -ArgumentList "/c", "azurite-blob --silent --skipApiVersionCheck --inMemoryPersistence" -WindowStyle Hidden
+            Start-Sleep -Seconds 8
+            $devKey = "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
+            $endpoint = "http://127.0.0.1:10000/devstoreaccount1"
+            $cs = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=$devKey;BlobEndpoint=$endpoint;"
+            $demo = "$env:RUNNER_TEMP\demo"
+            $seed = "$env:RUNNER_TEMP\seed"
+            New-Item -ItemType Directory -Force "$demo\Sagas", "$demo\Longship Plans\Drawings", "$demo\Raid Photos", "$seed\Runes", "$env:RUNNER_TEMP\wf-demo" | Out-Null
+            function Make($path, $kb) { [IO.File]::WriteAllBytes($path, (New-Object byte[] ($kb * 1024))) }
+            # Already in the container: these arrive as online-only files.
+            Make "$seed\Egils Saga.docx" 840; Make "$seed\Njals Saga.pdf" 2300; Make "$seed\Laxdaela Saga.pdf" 1700
+            Make "$seed\Runes\Elder Futhark.png" 420; Make "$seed\Runes\Rune stones.xlsx" 96
+            # Already on the PC: these upload.
+            Make "$demo\Sagas\Voyage notes.txt" 12; Make "$demo\Sagas\Crew list.xlsx" 48
+            Make "$demo\Longship Plans\Keel and ribs.pdf" 900; Make "$demo\Longship Plans\Sail plan.pdf" 650
+            Make "$demo\Longship Plans\Drawings\Prow.png" 300; Make "$demo\Longship Plans\Drawings\Oar ports.png" 280
+            Make "$demo\Raid Photos\Lindisfarne.jpg" 2100
+            foreach ($c in "sagas", "plans", "photos") { az storage container create -n $c --connection-string $cs --only-show-errors | Out-Null }
+            az storage blob upload-batch -d sagas -s $seed --connection-string $cs --only-show-errors | Out-Null
+            $devProtected = [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect(
+              [Text.Encoding]::UTF8.GetBytes($devKey), [Text.Encoding]::UTF8.GetBytes("Wayfarer.AccountKey.v1"), "CurrentUser"))
+            $droot = $demo.Replace("\", "\\")
+            $common = "`"AccountName`":`"devstoreaccount1`",`"ProtectedKey`":`"$devProtected`",`"ServiceUri`":`"$endpoint`""
+            $dpairs = @(
+              "{`"Id`":`"read1`",`"Name`":`"Sagas`",`"LocalPath`":`"$droot\\Sagas`",$common,`"Container`":`"sagas`",`"Mode`":`"OnDemand`"}",
+              "{`"Id`":`"read2`",`"Name`":`"Longship Plans`",`"LocalPath`":`"$droot\\Longship Plans`",$common,`"Container`":`"plans`",`"Prefix`":`"2026`",`"Mode`":`"FullCopy`"}",
+              "{`"Id`":`"read3`",`"Name`":`"Raid Photos`",`"LocalPath`":`"$droot\\Raid Photos`",$common,`"Container`":`"photos`",`"Mode`":`"FullCopy`",`"Paused`":true}")
+            Set-Content "$env:RUNNER_TEMP\wf-demo\config.json" ("{`"Pairs`":[" + ($dpairs -join ",") + "],`"StartWithWindows`":false}")
+            $env:WAYFARER_CONFIG_DIR = "$env:RUNNER_TEMP\wf-demo"
+
+            Start-Process $exe
+            Start-Sleep -Seconds 30
+            ShotWindow "readme-dark" (Get-Process Wayfarer | Select-Object -First 1).MainWindowHandle
+            Start-Process explorer.exe "`"$demo\Sagas`""
+            Start-Sleep -Seconds 12
+            ShotWindow "readme-explorer"
+            Shot "readme-desktop"
+            Quit-App
+            $env:WAYFARER_THEME = "Light"
+            Start-Process $exe
+            Start-Sleep -Seconds 15
+            ShotWindow "readme-light" (Get-Process Wayfarer | Select-Object -First 1).MainWindowHandle
+            Quit-App
+            $env:WAYFARER_THEME = ""
+            $env:WAYFARER_UI_TEST = "add"
+            Start-Process $exe
+            Start-Sleep -Seconds 15
+            ShotWindow "readme-add"
+            Quit-App
+            $env:WAYFARER_UI_TEST = ""
+            Get-Content "$env:RUNNER_TEMP\wf-demo\wayfarer.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+          } catch {
+            Write-Output "::warning title=demo screenshots::$($_.Exception.Message)"
+            $env:WAYFARER_UI_TEST = ""; $env:WAYFARER_THEME = ""
+            if (Get-Process Wayfarer -ErrorAction SilentlyContinue) { Start-Process $exe -ArgumentList "--quit" -Wait; Start-Sleep -Seconds 4 }
+          }
 
           Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
           Start-Sleep -Seconds 5

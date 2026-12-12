@@ -22,6 +22,8 @@ public sealed class SyncPairConfig
     public string Container { get; set; } = "";
     public string Prefix { get; set; } = "";
     public string EndpointSuffix { get; set; } = "core.windows.net";
+    /// <summary>Optional full blob endpoint, for the Azurite emulator or a custom domain. Overrides the account name and suffix.</summary>
+    public string? ServiceUri { get; set; }
     public SyncMode Mode { get; set; } = SyncMode.OnDemand;
     public bool Paused { get; set; }
     public int PollSeconds { get; set; } = 30;
@@ -33,8 +35,8 @@ public sealed class AppConfig
 {
     public List<SyncPairConfig> Pairs { get; set; } = new();
     public bool StartWithWindows { get; set; } = true;
-    /// <summary>Colour theme of the app window: "Light" (default) or "Dark".</summary>
-    public string Theme { get; set; } = "Light";
+    /// <summary>Colour theme of the app window: "Dark" (default) or "Light".</summary>
+    public string Theme { get; set; } = "Dark";
 }
 
 public interface ISecretProtector
