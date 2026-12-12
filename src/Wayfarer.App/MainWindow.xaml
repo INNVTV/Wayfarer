@@ -37,8 +37,29 @@
             <Border Grid.Column="3" VerticalAlignment="Center" CornerRadius="14" Padding="2" Margin="10,0,0,0" Background="{DynamicResource Card}"
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="LightMode" GroupName="ThemeMode" Style="{StaticResource Segment}" Content="Light" Click="ThemeMode_Click"/>
-                    <RadioButton x:Name="DarkMode" GroupName="ThemeMode" Style="{StaticResource Segment}" Content="Dark" Click="ThemeMode_Click"/>
+                    <RadioButton x:Name="LightMode" GroupName="ThemeMode" Style="{StaticResource Segment}" Click="ThemeMode_Click"
+                                 ToolTip="Light mode" AutomationProperties.Name="Light mode">
+                        <!-- Sun -->
+                        <Viewbox Width="16" Height="16">
+                            <Grid Width="24" Height="24">
+                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M12,1.5 L12,4.5 M12,19.5 L12,22.5 M1.5,12 L4.5,12 M19.5,12 L22.5,12 M4.6,4.6 L6.7,6.7 M17.3,17.3 L19.4,19.4 M4.6,19.4 L6.7,17.3 M17.3,6.7 L19.4,4.6"/>
+                                <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            </Grid>
+                        </Viewbox>
+                    </RadioButton>
+                    <RadioButton x:Name="DarkMode" GroupName="ThemeMode" Style="{StaticResource Segment}" Click="ThemeMode_Click"
+                                 ToolTip="Dark mode" AutomationProperties.Name="Dark mode">
+                        <!-- Moon -->
+                        <Viewbox Width="16" Height="16">
+                            <Grid Width="24" Height="24">
+                                <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Data="M20,14.5 A8.5,8.5 0 0 1 9.5,4 A8.5,8.5 0 1 0 20,14.5 Z"/>
+                            </Grid>
+                        </Viewbox>
+                    </RadioButton>
                 </StackPanel>
             </Border>
         </Grid>

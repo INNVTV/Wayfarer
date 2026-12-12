@@ -7,7 +7,7 @@ using Wayfarer.Windows;
 
 namespace Wayfarer.App;
 
-/// <summary>The colour themes. "Light" is the default; "Dark" is warm charcoal; "Purple" is the original Viking purple, kept for reference.</summary>
+/// <summary>The colour themes. "Light" (parchment) is the default; "Dark" is warm charcoal; "Purple" is the original Viking purple, kept for reference.</summary>
 public static class Theme
 {
     public const string Light = "Light", Dark = "Dark", Purple = "Purple";
@@ -16,13 +16,13 @@ public static class Theme
 
     static readonly Dictionary<string, Palette> Palettes = new(StringComparer.OrdinalIgnoreCase)
     {
-        // Lavender Mist
-        [Light] = new(false, "#F3F0FA", "#E9E4F5", new()
+        // Parchment with dusty purple
+        [Light] = new(false, "#F6F1E7", "#EEE7DA", new()
         {
-            ["Bg"] = "#EFEAF8", ["Panel"] = "#FFFFFF", ["Card"] = "#FFFFFF", ["CardBorder"] = "#D6CEEA", ["Hover"] = "#EEE8FA",
-            ["Accent"] = "#6D3FD1", ["AccentHover"] = "#7E55DC", ["AccentPressed"] = "#5A30B5", ["AccentText"] = "#FFFFFF", ["Busy"] = "#6D3FD1",
-            ["Gold"] = "#8A6A12", ["Text"] = "#231A38", ["Muted"] = "#6F6688", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00", ["WarnBg"] = "#FFF3D6",
-            ["Err"] = "#C62846", ["Input"] = "#FFFFFF", ["InputBorder"] = "#C9BFE3", ["Scroll"] = "#C4B9E0",
+            ["Bg"] = "#F1EBDF", ["Panel"] = "#FFFFFF", ["Card"] = "#FFFFFF", ["CardBorder"] = "#DDD3C2", ["Hover"] = "#F4EFE6",
+            ["Accent"] = "#6F5E96", ["AccentHover"] = "#8171A6", ["AccentPressed"] = "#5D4E80", ["AccentText"] = "#FFFFFF", ["Busy"] = "#6F5E96",
+            ["Gold"] = "#6F5E96", ["Text"] = "#2A2433", ["Muted"] = "#776F80", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00",
+            ["WarnBg"] = "#FFF3D6", ["Err"] = "#C62846", ["Input"] = "#FFFFFF", ["InputBorder"] = "#CFC4B0", ["Scroll"] = "#CFC4B0",
         }),
         // Warm charcoal: brown-tinted graphite with gold
         [Dark] = new(true, "#24211E", "#1A1816", new()

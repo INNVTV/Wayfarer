@@ -3,29 +3,29 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <!-- Colours. These are the light theme; Theme.Apply replaces them at startup and when the user switches. -->
-        <SolidColorBrush x:Key="Bg" Color="#EFEAF8"/>
+        <SolidColorBrush x:Key="Bg" Color="#F1EBDF"/>
         <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="CardBorder" Color="#D6CEEA"/>
-        <SolidColorBrush x:Key="Hover" Color="#EEE8FA"/>
-        <SolidColorBrush x:Key="Accent" Color="#6D3FD1"/>
-        <SolidColorBrush x:Key="AccentHover" Color="#7E55DC"/>
-        <SolidColorBrush x:Key="AccentPressed" Color="#5A30B5"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#DDD3C2"/>
+        <SolidColorBrush x:Key="Hover" Color="#F4EFE6"/>
+        <SolidColorBrush x:Key="Accent" Color="#6F5E96"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#8171A6"/>
+        <SolidColorBrush x:Key="AccentPressed" Color="#5D4E80"/>
         <SolidColorBrush x:Key="AccentText" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="Busy" Color="#6D3FD1"/>
-        <SolidColorBrush x:Key="Gold" Color="#8A6A12"/>
-        <SolidColorBrush x:Key="Text" Color="#231A38"/>
-        <SolidColorBrush x:Key="Muted" Color="#6F6688"/>
+        <SolidColorBrush x:Key="Busy" Color="#6F5E96"/>
+        <SolidColorBrush x:Key="Gold" Color="#6F5E96"/>
+        <SolidColorBrush x:Key="Text" Color="#2A2433"/>
+        <SolidColorBrush x:Key="Muted" Color="#776F80"/>
         <SolidColorBrush x:Key="Ok" Color="#1E8E55"/>
         <SolidColorBrush x:Key="Warn" Color="#B36B00"/>
         <SolidColorBrush x:Key="WarnBg" Color="#FFF3D6"/>
         <SolidColorBrush x:Key="Err" Color="#C62846"/>
         <SolidColorBrush x:Key="Input" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="InputBorder" Color="#C9BFE3"/>
-        <SolidColorBrush x:Key="Scroll" Color="#C4B9E0"/>
+        <SolidColorBrush x:Key="InputBorder" Color="#CFC4B0"/>
+        <SolidColorBrush x:Key="Scroll" Color="#CFC4B0"/>
         <LinearGradientBrush x:Key="WindowBg" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#F3F0FA" Offset="0"/>
-            <GradientStop Color="#E9E4F5" Offset="1"/>
+            <GradientStop Color="#F6F1E7" Offset="0"/>
+            <GradientStop Color="#EEE7DA" Offset="1"/>
         </LinearGradientBrush>
 
         <!-- One half of the Light / Dark switch -->
@@ -35,7 +35,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="b" Background="Transparent" CornerRadius="11" Padding="12,4" BorderThickness="1" BorderBrush="Transparent">
+                        <Border x:Name="b" Background="Transparent" CornerRadius="11" Padding="10,5" BorderThickness="1" BorderBrush="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
