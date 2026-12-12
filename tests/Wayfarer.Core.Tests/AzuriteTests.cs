@@ -90,7 +90,7 @@ public class AzuriteTests
         var wrongKey = new AzureBlobRemoteStore(Account, Convert.ToBase64String(new byte[64]), "whatever", serviceUri: Service);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => wrongKey.TestAsync(default));
         var missing = new AzureBlobRemoteStore(Account, Key, "does-not-exist", serviceUri: Service);
-        var e = await Assert.ThrowsAsync<IOException>(() => missing.TestAsync(default));
+        var e = await Assert.ThrowsAsync<RemoteContainerMissingException>(() => missing.TestAsync(default));
         Assert.Contains("container does not exist", e.Message);
     }
 
