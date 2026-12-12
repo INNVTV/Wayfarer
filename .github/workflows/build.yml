@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # Text-only changes do not rebuild or republish the installer.
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
   workflow_dispatch:
 
