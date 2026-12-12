@@ -34,8 +34,17 @@ service in between and no account to create.
 ### Files that take no space until you open them
 
 Files can be online-only: they show in File Explorer with their real name and size, and download
-the moment you open them. Right-click any file or folder for **Always keep on this device** or
-**Free up space**, the same way OneDrive works.
+the moment you open them. It works through the same Windows feature OneDrive uses, so the
+right-click menu in File Explorer has the entries you already know:
+
+- **Always keep on this device** downloads a file or folder and keeps it on your PC. On a folder it
+  also covers files that arrive there later.
+- **Free up space** turns it back into an online-only file. The file stays in the container, and a
+  file with changes that are not uploaded yet is never freed.
+
+The Wayfarer window has **Keep all on this PC** and **Free up space** buttons that do the same for a
+whole synced folder. Folders set to keep everything on the PC are ordinary folders and do not show
+these entries.
 
 ### A different storage account for every folder
 
