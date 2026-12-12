@@ -7,7 +7,7 @@ using Wayfarer.Windows;
 
 namespace Wayfarer.App;
 
-/// <summary>The colour themes. "Light" is the default; "Dark" is charcoal; "Purple" is the original Viking purple, kept for reference.</summary>
+/// <summary>The colour themes. "Light" is the default; "Dark" is warm charcoal; "Purple" is the original Viking purple, kept for reference.</summary>
 public static class Theme
 {
     public const string Light = "Light", Dark = "Dark", Purple = "Purple";
@@ -24,13 +24,13 @@ public static class Theme
             ["Gold"] = "#8A6A12", ["Text"] = "#231A38", ["Muted"] = "#6F6688", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00", ["WarnBg"] = "#FFF3D6",
             ["Err"] = "#C62846", ["Input"] = "#FFFFFF", ["InputBorder"] = "#C9BFE3", ["Scroll"] = "#C4B9E0",
         }),
-        // Charcoal and gold
-        [Dark] = new(true, "#1F1F22", "#17171A", new()
+        // Warm charcoal: brown-tinted graphite with gold
+        [Dark] = new(true, "#24211E", "#1A1816", new()
         {
-            ["Bg"] = "#19191C", ["Panel"] = "#222226", ["Card"] = "#28282C", ["CardBorder"] = "#3A3A40", ["Hover"] = "#34343A",
-            ["Accent"] = "#E0B95A", ["AccentHover"] = "#EBC977", ["AccentPressed"] = "#C9A247", ["AccentText"] = "#1E1707", ["Busy"] = "#A78BFA",
-            ["Gold"] = "#E0B95A", ["Text"] = "#EDEDEF", ["Muted"] = "#9B9BA3", ["Ok"] = "#6EE7A8", ["Warn"] = "#F5B041", ["WarnBg"] = "#3A2A14",
-            ["Err"] = "#FF6B81", ["Input"] = "#1B1B1E", ["InputBorder"] = "#4A4A52", ["Scroll"] = "#4A4A52",
+            ["Bg"] = "#1C1A17", ["Panel"] = "#262320", ["Card"] = "#2E2A26", ["CardBorder"] = "#443E37", ["Hover"] = "#3A352F",
+            ["Accent"] = "#E0B95A", ["AccentHover"] = "#EBC977", ["AccentPressed"] = "#C9A247", ["AccentText"] = "#1E1707", ["Busy"] = "#B9A2F5",
+            ["Gold"] = "#E0B95A", ["Text"] = "#F0ECE6", ["Muted"] = "#A39B90", ["Ok"] = "#6EE7A8", ["Warn"] = "#F5B041", ["WarnBg"] = "#3A2A14",
+            ["Err"] = "#FF6B81", ["Input"] = "#1E1B18", ["InputBorder"] = "#544C43", ["Scroll"] = "#544C43",
         }),
         // The first Wayfarer theme: deep Viking purple. Not offered in the window; set "Theme": "Purple" in config.json to use it.
         [Purple] = new(true, "#1E0F3A", "#120820", new()
