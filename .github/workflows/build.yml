@@ -127,6 +127,14 @@ jobs:
           Shot "dialog"
           Start-Process $exe -ArgumentList "--quit" -Wait
           Start-Sleep -Seconds 4
+          # Start in the default light theme, then flip the Light / Dark switch while the window is open.
+          $env:WAYFARER_UI_TEST = "theme"
+          Start-Process $exe
+          Start-Sleep -Seconds 12
+          Shot "dark"
+          Start-Process $exe -ArgumentList "--quit" -Wait
+          Start-Sleep -Seconds 4
+          if (!(Select-String -Path "$prof\config.json" -Pattern '"Theme": "Dark"' -Quiet)) { Write-Output "::error::Switching to dark mode was not saved"; exit 1 }
           if (Get-Process Wayfarer -ErrorAction SilentlyContinue) { Write-Output "::error::Wayfarer did not quit on request"; exit 1 }
           if (Test-Path "$prof\wayfarer.log") { Get-Content "$prof\wayfarer.log" }
           $log = "$env:LOCALAPPDATA\Wayfarer\wayfarer.log"

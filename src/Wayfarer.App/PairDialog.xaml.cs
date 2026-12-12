@@ -18,7 +18,7 @@ public partial class PairDialog : Window
         _service = service;
         _existing = existing;
         InitializeComponent();
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+        SourceInitialized += (_, _) => Theme.ApplyTitleBar(this);
         if (existing is null) return;
 
         Title = "Folder settings";

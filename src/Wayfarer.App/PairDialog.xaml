@@ -2,13 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Add a folder" Width="560" SizeToContent="Height" ResizeMode="NoResize"
-        Background="{StaticResource WindowBg}" Foreground="{StaticResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="Segoe UI" FontSize="13" Icon="/Assets/wayfarer-256.png"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <StackPanel Margin="24,18,24,20">
-        <TextBlock x:Name="Heading" Text="Add a folder" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Gold}"/>
+        <TextBlock x:Name="Heading" Text="Add a folder" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Gold}"/>
         <TextBlock x:Name="SubHeading" Text="Pick a folder on this PC and the Azure Blob Storage container it sails to."
-                   Foreground="{StaticResource Muted}" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                   Foreground="{DynamicResource Muted}" Margin="0,4,0,6" TextWrapping="Wrap"/>
 
         <TextBlock Style="{StaticResource Label}" Text="Folder on this PC"/>
         <Grid>
@@ -41,7 +41,7 @@
 
         <TextBlock x:Name="KeyLabel" Style="{StaticResource Label}" Text="Account key"/>
         <PasswordBox x:Name="KeyBox" Style="{StaticResource SecretBox}"/>
-        <TextBlock Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+        <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
                    Text="The key is encrypted for your Windows account on this PC and never stored as plain text."/>
 
         <TextBlock Style="{StaticResource Label}" Text="Subfolder inside the container (optional)"/>
@@ -51,19 +51,19 @@
         <RadioButton x:Name="OnDemandRadio" Style="{StaticResource Radio}" GroupName="mode" IsChecked="True">
             <StackPanel>
                 <TextBlock Text="Save space: files can be online-only (recommended)"/>
-                <TextBlock Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
+                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
                            Text="Files download when you open them. Right-click in File Explorer for &quot;Always keep on this device&quot; or &quot;Free up space&quot;."/>
             </StackPanel>
         </RadioButton>
         <RadioButton x:Name="FullCopyRadio" Style="{StaticResource Radio}" GroupName="mode">
             <StackPanel>
                 <TextBlock Text="Keep everything on this PC"/>
-                <TextBlock Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Text="Every file is always fully downloaded."/>
+                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Text="Every file is always fully downloaded."/>
             </StackPanel>
         </RadioButton>
 
-        <TextBlock x:Name="ErrorText" Foreground="{StaticResource Err}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
-        <TextBlock x:Name="NoteText" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Err}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+        <TextBlock x:Name="NoteText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
                    Text="If the folder and the container both already hold files, they are merged. Nothing is deleted on the first sync."/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">

@@ -1,9 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Threading;
 using Wayfarer.Core.Sync;
 using Wayfarer.Windows;
@@ -28,7 +26,11 @@ public partial class MainWindow : Window
         _refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _refresh.Tick += (_, _) => { _refresh.Stop(); Refresh(); };
         service.Changed += () => Dispatcher.BeginInvoke(() => { if (!_refresh.IsEnabled) _refresh.Start(); });
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+        SourceInitialized += (_, _) => Theme.ApplyTitleBar(this);
+        LightMode.IsChecked = !Theme.IsDark;
+        DarkMode.IsChecked = Theme.IsDark;
+        // Status colours are held by the view models, so fetch them again when the theme changes.
+        Theme.Changed += Refresh;
         Refresh();
     }
 
@@ -63,7 +65,7 @@ public partial class MainWindow : Window
         if (hosts.Any(h => h.StartError is not null || h.Status.State == PairState.Error)) return ("A folder has a problem", "Err");
         if (hosts.Any(h => h.Status.State == PairState.NeedsAttention)) return ("A folder needs your decision", "Warn");
         if (hosts.Any(h => h.Status.State == PairState.Offline)) return ("Offline", "Warn");
-        if (hosts.Any(h => h.Status.State is PairState.Syncing or PairState.Starting)) return ("Syncing", "AccentHover");
+        if (hosts.Any(h => h.Status.State is PairState.Syncing or PairState.Starting)) return ("Syncing", "Busy");
         if (hosts.All(h => h.Status.State == PairState.Paused)) return ("Paused", "Muted");
         return ("All folders up to date", "Ok");
     }
@@ -156,6 +158,22 @@ public partial class MainWindow : Window
         Refresh();
     }
 
+    void ThemeMode_Click(object sender, RoutedEventArgs e) => SwitchTheme(DarkMode.IsChecked == true ? Theme.Dark : Theme.Light);
+
+    public void SwitchTheme(string name)
+    {
+        LightMode.IsChecked = name != Theme.Dark;
+        DarkMode.IsChecked = name == Theme.Dark;
+        if (name == Theme.Current) return;
+        Theme.Apply(name);
+        try
+        {
+            _service.Config.Theme = name;
+            _service.SaveSettings();
+        }
+        catch (Exception ex) { App.Log("Theme: " + ex.Message); }
+    }
+
     void AutoStart_Click(object sender, RoutedEventArgs e)
     {
         var enabled = AutoStartCheck.IsChecked == true;
@@ -166,27 +184,5 @@ public partial class MainWindow : Window
             AutoStart.Set(enabled);
         }
         catch (Exception ex) { App.Log("Autostart: " + ex.Message); }
-    }
-}
-
-/// <summary>Gives the window a dark purple title bar on Windows 10 and 11.</summary>
-static class DarkTitleBar
-{
-    [DllImport("dwmapi.dll")]
-    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
-    public static void Apply(Window window)
-    {
-        try
-        {
-            var hwnd = new WindowInteropHelper(window).Handle;
-            var on = 1;
-            DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int));      // dark mode frame
-            var caption = 0x003A0F1E;                                   // COLORREF 0x00BBGGRR for #1E0F3A
-            DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // caption colour (Windows 11)
-            var text = 0x00FEEAF1;                                      // #F1EAFE
-            DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));
-        }
-        catch { /* purely cosmetic */ }
     }
 }

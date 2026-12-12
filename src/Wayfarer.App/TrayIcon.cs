@@ -24,10 +24,8 @@ sealed class TrayIcon : IDisposable
         _quit = quit;
         _menu = new Forms.ContextMenuStrip
         {
-            Renderer = new Forms.ToolStripProfessionalRenderer(new PurpleColors()) { RoundedEdges = false },
+            Renderer = new Forms.ToolStripProfessionalRenderer(new ThemeColors()) { RoundedEdges = false },
             ShowImageMargin = false,
-            BackColor = PurpleColors.Background,
-            ForeColor = PurpleColors.Text,
             Font = new Drawing.Font("Segoe UI", 9.5f),
         };
         _menu.Opening += (_, _) => BuildMenu();
@@ -51,6 +49,8 @@ sealed class TrayIcon : IDisposable
     void BuildMenu()
     {
         _menu.Items.Clear();
+        _menu.BackColor = Theme.Drawing("Panel");
+        _menu.ForeColor = Theme.Drawing("Text");
         var open = new Forms.ToolStripMenuItem("Open Wayfarer", null, (_, _) => _open());
         open.Font = new Drawing.Font(_menu.Font, Drawing.FontStyle.Bold);
         _menu.Items.Add(open);
@@ -81,7 +81,7 @@ sealed class TrayIcon : IDisposable
         }
         _menu.Items.Add(new Forms.ToolStripSeparator());
         _menu.Items.Add(new Forms.ToolStripMenuItem("Quit Wayfarer", null, (_, _) => _quit()));
-        foreach (Forms.ToolStripItem item in _menu.Items) item.ForeColor = PurpleColors.Text;
+        foreach (Forms.ToolStripItem item in _menu.Items) item.ForeColor = Theme.Drawing("Text");
     }
 
     /// <summary>Updates the tooltip and raises a notification when a folder newly needs the user.</summary>
@@ -112,12 +112,12 @@ sealed class TrayIcon : IDisposable
         _menu.Dispose();
     }
 
-    sealed class PurpleColors : Forms.ProfessionalColorTable
+    /// <summary>Menu colours that follow the current theme.</summary>
+    sealed class ThemeColors : Forms.ProfessionalColorTable
     {
-        public static readonly Drawing.Color Background = Drawing.Color.FromArgb(0x1C, 0x10, 0x33);
-        public static readonly Drawing.Color Text = Drawing.Color.FromArgb(0xF1, 0xEA, 0xFE);
-        static readonly Drawing.Color Selected = Drawing.Color.FromArgb(0x4B, 0x34, 0x86);
-        static readonly Drawing.Color Border = Drawing.Color.FromArgb(0x3A, 0x24, 0x66);
+        static Drawing.Color Background => Theme.Drawing("Panel");
+        static Drawing.Color Selected => Theme.Drawing("Hover");
+        static Drawing.Color Border => Theme.Drawing("CardBorder");
 
         public override Drawing.Color ToolStripDropDownBackground => Background;
         public override Drawing.Color MenuBorder => Border;
