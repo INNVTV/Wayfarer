@@ -33,7 +33,8 @@ public sealed class PairHost : IAsyncDisposable
             var problem = FolderChecks.Check(config);
             if (problem is not null) throw new InvalidOperationException(problem);
             var key = protector.Unprotect(config.ProtectedKey);
-            var remote = new AzureBlobRemoteStore(config.AccountName, key, config.Container, config.Prefix, config.EndpointSuffix);
+            var remote = new AzureBlobRemoteStore(config.AccountName, key, config.Container, config.Prefix, config.EndpointSuffix,
+                string.IsNullOrWhiteSpace(config.ServiceUri) ? null : new Uri(config.ServiceUri));
             Directory.CreateDirectory(config.LocalPath);
             host._state = new SqliteStateStore(store.StatePath(config.Id));
             void Log(SyncActivity a) => activity(config, a);

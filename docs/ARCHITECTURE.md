@@ -62,9 +62,11 @@ compares local / remote / base for every path:
 - First sync of a non-empty folder with a non-empty container is a merge. Nothing is deleted.
 - Safety stop: if one side suddenly has no files while five or more were synced before, the pair
   stops and asks whether to delete or restore.
-- Folders are blob-name prefixes. Folders Wayfarer creates get a zero-byte marker blob with
-  metadata `hdi_isfolder=true` (the convention of Azure Storage Explorer and ADLS), so empty
-  folders survive. A folder is deleted locally only when its marker is deleted remotely.
+- Folders are blob-name prefixes. A folder with content needs nothing else. Only an empty folder gets a
+  zero-byte marker blob (metadata `hdi_isfolder=true`, `wayfarer_folder=1`), which Wayfarer removes once
+  the folder has content and writes again if the folder is emptied. Markers without `wayfarer_folder`
+  (other tools) are never removed. A folder is deleted locally when it was synced before, is gone from
+  the container (no blobs beneath it, no marker) and is empty here.
 - The original file time travels in blob metadata `wayfarer_mtime`; content type is set from the extension.
 - Blob names Windows cannot store, and names that differ only by case, are left in the container and reported.
 - Temporary files (`~$*`, `*.tmp`, `.~lock.*`, `desktop.ini`, ...) are never synced.

@@ -72,8 +72,13 @@ public sealed class SyncEngine
         var remoteFiles = _remoteFiles!;
         var markers = _remoteMarkers!;
         var implied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var f in remoteFiles.Keys)
+        // A folder exists in the container when something lies beneath it: a file, or the marker of an empty subfolder.
+        foreach (var f in remoteFiles.Keys.Concat(markers.Keys))
             for (var p = PathRules.Parent(f); p is not null && implied.Add(p); p = PathRules.Parent(p)) { }
+        // Local folders that hold something: a file anywhere beneath them, or a subfolder.
+        var localOccupied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in local.Files.Keys.Concat(local.Directories.Keys))
+            for (var p = PathRules.Parent(f); p is not null && localOccupied.Add(p); p = PathRules.Parent(p)) { }
 
         CheckSafety(local, remoteFiles, allowMassDelete);
 
@@ -86,6 +91,13 @@ public sealed class SyncEngine
 
         var localDirDeletes = new List<string>();
         var markerDeletes = new List<(string Key, RemoteItem Marker)>();
+        // Folders whose content this pass removes from the container. If such a folder still exists here and
+        // ends up with nothing in the container, it gets a marker so that it survives as an empty folder.
+        var emptied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void NoteRemoved(string path)
+        {
+            for (var p = PathRules.Parent(path); p is not null && emptied.Add(p); p = PathRules.Parent(p)) { }
+        }
         foreach (var d in dirPaths.OrderBy(PathRules.Depth).ThenBy(p => p, StringComparer.OrdinalIgnoreCase))
         {
             ct.ThrowIfCancellationRequested();
@@ -109,8 +121,11 @@ public sealed class SyncEngine
                         if (b is null || b.HasMarker != (marker is not null))
                             SetBase(new BaseEntry(marker?.Path ?? local.Directories[d].Path, true, "", 0, 0, marker is not null));
                     }
-                    else if (b is { HasMarker: true }) localDirDeletes.Add(d);
-                    else
+                    // Synced before and now gone from the container: it was deleted there.
+                    else if (b is not null) localDirDeletes.Add(d);
+                    // A new, empty folder: only a marker can represent it. A new folder with content needs none,
+                    // because the names of the blobs beneath it already imply it.
+                    else if (!localOccupied.Contains(d))
                     {
                         var created = await _remote.CreateDirectoryAsync(local.Directories[d].Path, ct);
                         lock (_gate) markers[d] = created;
@@ -181,7 +196,7 @@ public sealed class SyncEngine
         await RunAsync(remoteDeletes, report, ct, async p =>
         {
             await _remote.DeleteAsync(p.Remote!.Path, p.Base!.ETag, ct);
-            lock (_gate) remoteFiles.Remove(p.Key);
+            lock (_gate) { remoteFiles.Remove(p.Key); NoteRemoved(p.Key); }
             RemoveBase(p.Key);
             Interlocked.Increment(ref report.DeletedRemote);
             Log(ActivityKind.DeletedRemote, p.Remote.Path);
@@ -207,7 +222,7 @@ public sealed class SyncEngine
             try
             {
                 await _remote.DeleteAsync(marker.Path, null, ct);
-                lock (_gate) markers.Remove(key);
+                lock (_gate) { markers.Remove(key); NoteRemoved(key); }
                 RemoveBase(key);
             }
             catch (Exception e) when (e is not OperationCanceledException) { Fail(report, key, e); }
@@ -220,11 +235,70 @@ public sealed class SyncEngine
                 else
                 {
                     // New local content appeared in a folder that was removed remotely: keep the folder.
-                    var created = await _remote.CreateDirectoryAsync(local.Directories[d].Path, ct);
-                    lock (_gate) markers[d] = created;
+                    // Its files upload on the next pass and imply it; until then treat it as new.
+                    RemoveBase(d);
+                    report.FollowUp = true;
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException) { Fail(report, d, e); }
+        }
+
+        // ---- Folder markers: keep one only where a folder is empty ----
+        var nowImplied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Imply(string path)
+        {
+            for (var p = PathRules.Parent(path); p is not null && nowImplied.Add(p); p = PathRules.Parent(p)) { }
+        }
+        List<KeyValuePair<string, RemoteItem>> ownMarkers;
+        lock (_gate)
+        {
+            foreach (var f in remoteFiles.Keys.Concat(markers.Keys)) Imply(f);
+            ownMarkers = markers.Where(m => m.Value.OwnMarker).ToList();
+        }
+        // A marker Wayfarer wrote is no longer needed once the folder has content in the container.
+        foreach (var (key, marker) in ownMarkers)
+        {
+            if (!nowImplied.Contains(key) || !local.Directories.ContainsKey(key)) continue;
+            try
+            {
+                await _remote.DeleteAsync(marker.Path, marker.ETag, ct);
+                lock (_gate) markers.Remove(key);
+                if (_base.TryGetValue(key, out var b) && b.IsDirectory) SetBase(b with { HasMarker = false });
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { Fail(report, key, e); }
+        }
+        // Remember folders that now exist on both sides through their content, so that a later disappearance
+        // from the container reads as a deletion there and not as a new local folder.
+        foreach (var d in nowImplied)
+        {
+            if (!local.Directories.TryGetValue(d, out var dir) || localDirDeletes.Contains(d)) continue;
+            if (_base.TryGetValue(d, out var b) && b.IsDirectory) continue;
+            bool hasMarker;
+            lock (_gate) hasMarker = markers.ContainsKey(d);
+            SetBase(new BaseEntry(dir.Path, true, "", 0, 0, hasMarker));
+        }
+        // A folder that this pass emptied in the container, and that still exists here, stays as an empty folder.
+        foreach (var d in emptied.OrderByDescending(PathRules.Depth))
+        {
+            if (!local.Directories.TryGetValue(d, out var dir) || localDirDeletes.Contains(d)) continue;
+            bool present;
+            lock (_gate) present = markers.ContainsKey(d) || nowImplied.Contains(d);
+            // Local files still waiting to upload will imply the folder by themselves.
+            if (present || local.Files.Keys.Any(f => f.StartsWith(d + "/", StringComparison.OrdinalIgnoreCase))) continue;
+            try
+            {
+                var created = await _remote.CreateDirectoryAsync(dir.Path, ct);
+                lock (_gate) markers[d] = created;
+                Imply(d);
+                SetBase(new BaseEntry(created.Path, true, "", 0, 0, true));
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                // Forget the folder, so the next pass sees a new empty folder and tries the marker again
+                // instead of reading the missing marker as a deletion in the container.
+                RemoveBase(d);
+                Fail(report, d, e);
+            }
         }
 
         if (RemoteStale) report.FollowUp = true;

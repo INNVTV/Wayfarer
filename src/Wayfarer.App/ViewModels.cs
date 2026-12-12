@@ -23,7 +23,7 @@ public abstract class ViewModel : INotifyPropertyChanged
 
 public sealed class PairVm : ViewModel
 {
-    string _name = "", _route = "", _statusText = "", _detail = "", _problem = "", _attentionText = "", _pauseLabel = "Pause";
+    string _name = "", _route = "", _statusText = "", _detail = "", _problem = "", _attentionText = "", _pauseLabel = "Pause", _brief = "";
     Brush _statusBrush = Brushes.Gray;
     Visibility _problemVisibility = Visibility.Collapsed, _attentionVisibility = Visibility.Collapsed,
         _pinVisibility = Visibility.Collapsed, _retryVisibility = Visibility.Collapsed, _runningVisibility = Visibility.Visible;
@@ -34,6 +34,8 @@ public sealed class PairVm : ViewModel
     public string StatusText { get => _statusText; set => Set(ref _statusText, value); }
     public Brush StatusBrush { get => _statusBrush; set => Set(ref _statusBrush, value); }
     public string Detail { get => _detail; set => Set(ref _detail, value); }
+    /// <summary>A shorter detail line for the tray panel.</summary>
+    public string Brief { get => _brief; set => Set(ref _brief, value); }
     public string Problem { get => _problem; set => Set(ref _problem, value); }
     public Visibility ProblemVisibility { get => _problemVisibility; set => Set(ref _problemVisibility, value); }
     public string AttentionText { get => _attentionText; set => Set(ref _attentionText, value); }
@@ -57,6 +59,7 @@ public sealed class PairVm : ViewModel
         var parts = new List<string>();
         if (status.LastSync is { } last) parts.Add("Last synced " + last.LocalDateTime.ToString("t"));
         if (status.TrackedFiles > 0) parts.Add($"{status.TrackedFiles:N0} files");
+        Brief = parts.Count > 0 ? string.Join("  ·  ", parts) : c.Mode == SyncMode.OnDemand ? "Online-only files allowed" : "Everything kept on this PC";
         parts.Add(c.Mode == SyncMode.OnDemand ? "Online-only files allowed" : "Everything kept on this PC");
         Detail = string.Join("  ·  ", parts);
 
@@ -87,6 +90,9 @@ public sealed class ActivityVm
     public string Kind { get; init; } = "";
     public string Text { get; init; } = "";
     public Brush Brush { get; init; } = Brushes.Gray;
+    /// <summary>File name only, for narrow lists.</summary>
+    public string Short { get; init; } = "";
+    public string ShortTime { get; init; } = "";
 
     public static ActivityVm From(string pair, SyncActivity a)
     {
@@ -102,6 +108,11 @@ public sealed class ActivityVm
             _ => ("Info", "Muted"),
         };
         var text = a.Path + (a.Message is null ? "" : "  -  " + a.Message) + "   (" + pair + ")";
-        return new ActivityVm { Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key) };
+        var name = a.Path.Length > 0 ? a.Path[(a.Path.LastIndexOf('/') + 1)..] : a.Message ?? pair;
+        return new ActivityVm
+        {
+            Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key),
+            Short = name, ShortTime = a.Time.LocalDateTime.ToString("t"),
+        };
     }
 }

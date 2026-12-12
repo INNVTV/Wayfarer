@@ -7,7 +7,7 @@ using Wayfarer.Windows;
 
 namespace Wayfarer.App;
 
-/// <summary>The colour themes. "Light" (parchment) is the default; "Dark" is warm charcoal; "Purple" is the original Viking purple, kept for reference.</summary>
+/// <summary>The colour themes. "Dark" (warm charcoal) is the default; "Light" is parchment; "Purple" is the original Viking purple, kept for reference.</summary>
 public static class Theme
 {
     public const string Light = "Light", Dark = "Dark", Purple = "Purple";
@@ -51,7 +51,7 @@ public static class Theme
     public static event Action? Changed;
 
     public static string Normalize(string? name) =>
-        name is not null && Palettes.Keys.FirstOrDefault(k => k.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } known ? known : Light;
+        name is not null && Palettes.Keys.FirstOrDefault(k => k.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } known ? known : Dark;
 
     public static void Apply(string? name)
     {

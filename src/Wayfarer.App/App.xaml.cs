@@ -13,6 +13,7 @@ public partial class App : Application
     WayfarerService? _service;
     TrayIcon? _tray;
     MainWindow? _window;
+    FlyoutWindow? _flyout;
     bool _quitting;
 
     public static string LogPath => Path.Combine(
@@ -77,7 +78,8 @@ public partial class App : Application
             Theme.Apply(string.IsNullOrWhiteSpace(themeOverride) ? _service.Config.Theme : themeOverride);
             // Keep the Run entry pointing at this copy of the app (it may have moved or been reinstalled).
             AutoStart.Set(_service.Config.StartWithWindows);
-            _tray = new TrayIcon(_service, ShowMainWindow, Quit);
+            _flyout = new FlyoutWindow(_service, ShowMainWindow, AddFolder, Quit);
+            _tray = new TrayIcon(_service, ShowMainWindow, () => _flyout?.Toggle(), Quit);
             _service.Changed += () => Dispatcher.BeginInvoke(() => _tray?.Refresh());
             StartSignalListener();
             var background = args.Contains(AutoStart.BackgroundArgument);
@@ -88,7 +90,19 @@ public partial class App : Application
             if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "add" && _window is not null)
                 new PairDialog(_service, null) { Owner = _window }.Show();
             // And lets them flip the Light / Dark switch the way a click would.
-            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "theme") _window?.SwitchTheme(Theme.Dark);
+            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "flyout") _flyout.Toggle();
+            // Writes the tray icon in each state to a folder, so the badges can be checked without a visible tray.
+            if (Environment.GetEnvironmentVariable("WAYFARER_ICON_DUMP") is { Length: > 0 } dump)
+            {
+                Directory.CreateDirectory(dump);
+                foreach (var badge in new[] { "", "busy", "paused", "warn", "err" })
+                    foreach (var size in new[] { 16, 32, 64 })
+                    {
+                        using var bitmap = TrayIcon.Render(size, badge);
+                        bitmap.Save(Path.Combine(dump, $"tray-{(badge.Length == 0 ? "ok" : badge)}-{size}.png"));
+                    }
+            }
+            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "theme") _window?.SwitchTheme(Theme.IsDark ? Theme.Light : Theme.Dark);
         }
         catch (Exception ex)
         {
@@ -157,11 +171,19 @@ public partial class App : Application
         _window.Activate();
     }
 
+    void AddFolder()
+    {
+        if (_service is null) return;
+        ShowMainWindow();
+        new PairDialog(_service, null) { Owner = _window }.ShowDialog();
+    }
+
     async void Quit()
     {
         if (_quitting) return;
         _quitting = true;
         _tray?.Dispose();
+        _flyout?.Close();
         _window?.Close();
         try
         {

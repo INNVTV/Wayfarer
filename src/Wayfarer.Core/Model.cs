@@ -8,8 +8,11 @@ public sealed record RemoteItem(
     string ETag,
     DateTimeOffset LastModified,
     string? ContentMd5,
-    long? SourceMtimeTicks)
+    long? SourceMtimeTicks,
+    bool OwnMarker = false)
 {
+    // OwnMarker: a folder marker that Wayfarer created. Only those are removed again once the folder has content.
+
     /// <summary>Timestamp to give the local copy: the original file time if known, else the blob time.</summary>
     public long EffectiveMtimeTicks => SourceMtimeTicks ?? LastModified.UtcTicks;
 }
