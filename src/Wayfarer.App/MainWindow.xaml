@@ -147,10 +147,11 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource PrimaryButton}" Content="+  Add a folder" Click="Add_Click"/>
-            <CheckBox x:Name="AutoStartCheck" Grid.Column="1" Style="{StaticResource Check}" Content="Start Wayfarer when I sign in to Windows"
-                      Margin="20,0,0,0" VerticalAlignment="Center" Click="AutoStart_Click"/>
-            <TextBlock x:Name="VersionText" Grid.Column="2" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            <CheckBox x:Name="AutoStartCheck" Style="{StaticResource Check}" Content="Start Wayfarer when I sign in to Windows"
+                      VerticalAlignment="Center" Click="AutoStart_Click"/>
+            <TextBlock x:Name="VersionText" Grid.Column="1" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                       HorizontalAlignment="Right" Margin="0,0,16,0"/>
+            <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="+  Add a folder" Click="Add_Click"/>
         </Grid>
     </Grid>
 </Window>
