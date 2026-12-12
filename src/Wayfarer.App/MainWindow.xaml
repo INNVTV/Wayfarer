@@ -35,9 +35,8 @@
             </Border>
         </Grid>
 
-        <!-- Wave divider -->
-        <Path Grid.Row="1" Margin="0,14,0,10" Height="8" Stretch="Fill" Stroke="{StaticResource Accent}" StrokeThickness="1.6" Opacity="0.7"
-              Data="M0,4 Q6,0 12,4 T24,4 T36,4 T48,4 T60,4 T72,4 T84,4 T96,4 T108,4 T120,4 T132,4 T144,4 T156,4 T168,4 T180,4 T192,4 T204,4 T216,4 T228,4 T240,4 T252,4 T264,4 T276,4 T288,4 T300,4 T312,4 T324,4 T336,4 T348,4 T360,4"/>
+        <!-- Space between the header and the folder list -->
+        <Border Grid.Row="1" Height="18"/>
 
         <!-- Folder pairs -->
         <Grid Grid.Row="2">
