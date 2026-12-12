@@ -77,7 +77,7 @@ happening now, recent activity and the main actions. Right-click it to open the 
 Wayfarer is syncing, paused, waiting for you or has a problem.
 
 <p align="center">
-  <img src="docs/images/flyout.png" width="400" alt="The panel that opens from the notification area icon">
+  <img src="docs/images/flyout.png" width="440" alt="The panel that opens from the notification area icon">
 </p>
 
 <p align="center">
