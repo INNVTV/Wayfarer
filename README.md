@@ -73,11 +73,11 @@ saved. They are never written as plain text, never logged, and only travel to Az
 ### Everything at a glance from the taskbar
 
 Click the Wayfarer icon in the notification area for a small panel with every folder, what is
-happening now, recent activity and the main actions. The icon itself carries a badge when
+happening now, recent activity and the main actions. Right-click it to open the full window. The icon itself carries a badge when
 Wayfarer is syncing, paused, waiting for you or has a problem.
 
 <p align="center">
-  <img src="docs/images/flyout.png" width="400" alt="The panel that opens from the notification area icon">
+  <img src="docs/images/flyout.png" width="440" alt="The panel that opens from the notification area icon">
 </p>
 
 <p align="center">

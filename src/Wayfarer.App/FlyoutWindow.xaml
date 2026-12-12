@@ -34,8 +34,12 @@
                         <TextBlock x:Name="OverallText" Text="Starting" Margin="7,0,0,0"/>
                     </StackPanel>
                 </StackPanel>
-                <Button x:Name="PauseAll" Grid.Column="2" Style="{StaticResource GhostButton}" Margin="0" VerticalAlignment="Center"
-                        Content="Pause" Click="PauseAll_Click"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Focusable="False" x:Name="SyncAll" Style="{StaticResource GhostButton}" Margin="0,0,8,0"
+                            Content="Sync now" Click="SyncAll_Click" ToolTip="Check every folder for changes now"/>
+                    <Button Focusable="False" x:Name="PauseAll" Style="{StaticResource GhostButton}" Margin="0"
+                            Content="Pause" Click="PauseAll_Click"/>
+                </StackPanel>
             </Grid>
 
             <!-- Folders -->
@@ -60,7 +64,7 @@
                                         </StackPanel>
                                         <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" VerticalAlignment="Center"
                                                    Margin="0,0,10,0"/>
-                                        <Button Grid.Column="3" Style="{StaticResource GhostButton}" Margin="0" Padding="9,4" VerticalAlignment="Center"
+                                        <Button Focusable="False" Grid.Column="3" Style="{StaticResource GhostButton}" Margin="0" Padding="9,4" VerticalAlignment="Center"
                                                 Content="Open" Tag="{Binding Id}" Click="OpenFolder_Click" ToolTip="Open this folder in File Explorer"/>
                                     </Grid>
                                 </Border>
@@ -106,9 +110,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button Style="{StaticResource PrimaryButton}" Padding="14,6" Content="Open Wayfarer" Click="OpenMain_Click"/>
-                    <Button Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Padding="11,6" Content="+  Add a folder" Click="Add_Click"/>
-                    <Button Grid.Column="3" Style="{StaticResource GhostButton}" Margin="0" Padding="11,6" Content="Quit" Click="Quit_Click"/>
+                    <Button Focusable="False" Style="{StaticResource PrimaryButton}" Padding="14,6" Content="Open Wayfarer" Click="OpenMain_Click"/>
+                    <Button Focusable="False" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Padding="11,6" Content="+  Add a folder" Click="Add_Click"/>
+                    <Button Focusable="False" Grid.Column="3" Style="{StaticResource GhostButton}" Margin="0" Padding="11,6" Content="Quit" Click="Quit_Click"/>
                 </Grid>
             </Border>
         </Grid>

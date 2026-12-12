@@ -7,7 +7,7 @@ using Wayfarer.Windows;
 
 namespace Wayfarer.App;
 
-/// <summary>The colour themes. "Dark" (warm charcoal) is the default; "Light" is parchment; "Purple" is the original Viking purple, kept for reference.</summary>
+/// <summary>The colour themes. "Dark" (neutral charcoal) is the default; "Light" is parchment; "Purple" is the original Viking purple, kept for reference.</summary>
 public static class Theme
 {
     public const string Light = "Light", Dark = "Dark", Purple = "Purple";
@@ -24,13 +24,13 @@ public static class Theme
             ["Gold"] = "#625082", ["Text"] = "#2A2433", ["Muted"] = "#776F80", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00",
             ["WarnBg"] = "#FFF3D6", ["Err"] = "#C62846", ["Input"] = "#FFFFFF", ["InputBorder"] = "#CFC4B0", ["Scroll"] = "#CFC4B0",
         }),
-        // Warm charcoal: brown-tinted graphite with gold
-        [Dark] = new(true, "#24211E", "#1A1816", new()
+        // Neutral charcoal with gold: plain greys with no colour tint
+        [Dark] = new(true, "#1C1C1C", "#191919", new()
         {
-            ["Bg"] = "#1C1A17", ["Panel"] = "#262320", ["Card"] = "#2E2A26", ["CardBorder"] = "#443E37", ["Hover"] = "#3A352F",
+            ["Bg"] = "#191919", ["Panel"] = "#212121", ["Card"] = "#262626", ["CardBorder"] = "#3A3A3A", ["Hover"] = "#333333",
             ["Accent"] = "#E0B95A", ["AccentHover"] = "#EBC977", ["AccentPressed"] = "#C9A247", ["AccentText"] = "#1E1707", ["Busy"] = "#B9A2F5",
-            ["Gold"] = "#E0B95A", ["Text"] = "#F0ECE6", ["Muted"] = "#A39B90", ["Ok"] = "#6EE7A8", ["Warn"] = "#F5B041", ["WarnBg"] = "#3A2A14",
-            ["Err"] = "#FF6B81", ["Input"] = "#1E1B18", ["InputBorder"] = "#544C43", ["Scroll"] = "#544C43",
+            ["Gold"] = "#E0B95A", ["Text"] = "#EDEDED", ["Muted"] = "#9B9B9B", ["Ok"] = "#6EE7A8", ["Warn"] = "#F5B041", ["WarnBg"] = "#3A2A14",
+            ["Err"] = "#FF6B81", ["Input"] = "#141414", ["InputBorder"] = "#4A4A4A", ["Scroll"] = "#4A4A4A",
         }),
         // The first Wayfarer theme: deep Viking purple. Not offered in the window; set "Theme": "Purple" in config.json to use it.
         [Purple] = new(true, "#1E0F3A", "#120820", new()
