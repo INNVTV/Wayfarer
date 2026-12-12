@@ -28,7 +28,13 @@ public sealed class Fixture : IDisposable
     {
         Directory.CreateDirectory(Path.GetDirectoryName(P(rel))!);
         File.WriteAllText(P(rel), text);
+        // Two writes in the same clock tick get the same timestamp on Windows. Tests edit files faster
+        // than any person or program would, so make every write visibly later than the previous one.
+        var stamp = new DateTime(Math.Max(DateTime.UtcNow.Ticks, _lastWrite.Ticks + TimeSpan.TicksPerMillisecond * 10), DateTimeKind.Utc);
+        _lastWrite = stamp;
+        File.SetLastWriteTimeUtc(P(rel), stamp);
     }
+    DateTime _lastWrite;
     public string Read(string rel) => File.ReadAllText(P(rel));
     public bool Exists(string rel) => File.Exists(P(rel)) || Directory.Exists(P(rel));
 
