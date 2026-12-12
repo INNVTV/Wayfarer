@@ -171,13 +171,17 @@ jobs:
           # screenshots for the README. Problems here are reported but do not fail the build.
           try {
             npm install -g azurite | Out-Null
+            # Keep the mouse pointer off the windows so no button is drawn in its hover state.
+            [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 2, 2
+            $devKey = "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
+            $endpoint = "http://127.0.0.1:10000/northernstore"
+            $cs = "DefaultEndpointsProtocol=http;AccountName=northernstore;AccountKey=$devKey;BlobEndpoint=$endpoint;"
+            $demo = "$env:USERPROFILE\Documents"
+            $seed = "$env:RUNNER_TEMP\seed"
+            # The emulator with a demo account name (the key is Azurite's published development key).
+            $env:AZURITE_ACCOUNTS = "northernstore:$devKey"
             Start-Process cmd -ArgumentList "/c", "azurite-blob --silent --skipApiVersionCheck --inMemoryPersistence" -WindowStyle Hidden
             Start-Sleep -Seconds 8
-            $devKey = "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
-            $endpoint = "http://127.0.0.1:10000/devstoreaccount1"
-            $cs = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=$devKey;BlobEndpoint=$endpoint;"
-            $demo = "$env:RUNNER_TEMP\demo"
-            $seed = "$env:RUNNER_TEMP\seed"
             New-Item -ItemType Directory -Force "$demo\Sagas", "$demo\Longship Plans\Drawings", "$demo\Raid Photos", "$seed\Runes", "$env:RUNNER_TEMP\wf-demo" | Out-Null
             function Make($path, $kb) { [IO.File]::WriteAllBytes($path, (New-Object byte[] ($kb * 1024))) }
             # Already in the container: these arrive as online-only files.
@@ -193,7 +197,7 @@ jobs:
             $devProtected = [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect(
               [Text.Encoding]::UTF8.GetBytes($devKey), [Text.Encoding]::UTF8.GetBytes("Wayfarer.AccountKey.v1"), "CurrentUser"))
             $droot = $demo.Replace("\", "\\")
-            $common = "`"AccountName`":`"devstoreaccount1`",`"ProtectedKey`":`"$devProtected`",`"ServiceUri`":`"$endpoint`""
+            $common = "`"AccountName`":`"northernstore`",`"ProtectedKey`":`"$devProtected`",`"ServiceUri`":`"$endpoint`""
             $dpairs = @(
               "{`"Id`":`"read1`",`"Name`":`"Sagas`",`"LocalPath`":`"$droot\\Sagas`",$common,`"Container`":`"sagas`",`"Mode`":`"OnDemand`"}",
               "{`"Id`":`"read2`",`"Name`":`"Longship Plans`",`"LocalPath`":`"$droot\\Longship Plans`",$common,`"Container`":`"plans`",`"Prefix`":`"2026`",`"Mode`":`"FullCopy`"}",
