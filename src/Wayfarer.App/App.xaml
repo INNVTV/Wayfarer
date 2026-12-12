@@ -8,12 +8,12 @@
         <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="CardBorder" Color="#DDD3C2"/>
         <SolidColorBrush x:Key="Hover" Color="#F4EFE6"/>
-        <SolidColorBrush x:Key="Accent" Color="#6F5E96"/>
-        <SolidColorBrush x:Key="AccentHover" Color="#8171A6"/>
-        <SolidColorBrush x:Key="AccentPressed" Color="#5D4E80"/>
+        <SolidColorBrush x:Key="Accent" Color="#625082"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#746395"/>
+        <SolidColorBrush x:Key="AccentPressed" Color="#524270"/>
         <SolidColorBrush x:Key="AccentText" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="Busy" Color="#6F5E96"/>
-        <SolidColorBrush x:Key="Gold" Color="#6F5E96"/>
+        <SolidColorBrush x:Key="Busy" Color="#625082"/>
+        <SolidColorBrush x:Key="Gold" Color="#625082"/>
         <SolidColorBrush x:Key="Text" Color="#2A2433"/>
         <SolidColorBrush x:Key="Muted" Color="#776F80"/>
         <SolidColorBrush x:Key="Ok" Color="#1E8E55"/>

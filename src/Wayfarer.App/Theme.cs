@@ -20,8 +20,8 @@ public static class Theme
         [Light] = new(false, "#F6F1E7", "#EEE7DA", new()
         {
             ["Bg"] = "#F1EBDF", ["Panel"] = "#FFFFFF", ["Card"] = "#FFFFFF", ["CardBorder"] = "#DDD3C2", ["Hover"] = "#F4EFE6",
-            ["Accent"] = "#6F5E96", ["AccentHover"] = "#8171A6", ["AccentPressed"] = "#5D4E80", ["AccentText"] = "#FFFFFF", ["Busy"] = "#6F5E96",
-            ["Gold"] = "#6F5E96", ["Text"] = "#2A2433", ["Muted"] = "#776F80", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00",
+            ["Accent"] = "#625082", ["AccentHover"] = "#746395", ["AccentPressed"] = "#524270", ["AccentText"] = "#FFFFFF", ["Busy"] = "#625082",
+            ["Gold"] = "#625082", ["Text"] = "#2A2433", ["Muted"] = "#776F80", ["Ok"] = "#1E8E55", ["Warn"] = "#B36B00",
             ["WarnBg"] = "#FFF3D6", ["Err"] = "#C62846", ["Input"] = "#FFFFFF", ["InputBorder"] = "#CFC4B0", ["Scroll"] = "#CFC4B0",
         }),
         // Warm charcoal: brown-tinted graphite with gold
