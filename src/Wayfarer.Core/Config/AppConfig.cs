@@ -33,6 +33,8 @@ public sealed class AppConfig
 {
     public List<SyncPairConfig> Pairs { get; set; } = new();
     public bool StartWithWindows { get; set; } = true;
+    /// <summary>Colour theme of the app window: "Light" (default) or "Dark".</summary>
+    public string Theme { get; set; } = "Light";
 }
 
 public interface ISecretProtector

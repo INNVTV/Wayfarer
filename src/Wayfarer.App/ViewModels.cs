@@ -9,27 +9,6 @@ using Wayfarer.Windows;
 
 namespace Wayfarer.App;
 
-public static class Theme
-{
-    public static Brush Get(string key) => (Brush)Application.Current.Resources[key];
-
-    public static (string Text, Brush Brush) Describe(PairHost host)
-    {
-        if (host.StartError is not null) return ("Cannot start", Get("Err"));
-        var status = host.Status;
-        return status.State switch
-        {
-            PairState.Starting => ("Starting", Get("Muted")),
-            PairState.Syncing => ("Syncing", Get("AccentHover")),
-            PairState.UpToDate => status.Issues.Count == 0 ? ("Up to date", Get("Ok")) : ("Up to date, with notes", Get("Warn")),
-            PairState.Paused => ("Paused", Get("Muted")),
-            PairState.Offline => ("Offline, will retry", Get("Warn")),
-            PairState.NeedsAttention => ("Needs your decision", Get("Warn")),
-            _ => ("Problem", Get("Err")),
-        };
-    }
-}
-
 public abstract class ViewModel : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -113,7 +92,7 @@ public sealed class ActivityVm
     {
         var (kind, key) = a.Kind switch
         {
-            ActivityKind.Uploaded => ("Uploaded", "AccentHover"),
+            ActivityKind.Uploaded => ("Uploaded", "Busy"),
             ActivityKind.Downloaded => ("Downloaded", "Ok"),
             ActivityKind.DeletedLocal => ("Removed here", "Muted"),
             ActivityKind.DeletedRemote => ("Removed in Azure", "Muted"),

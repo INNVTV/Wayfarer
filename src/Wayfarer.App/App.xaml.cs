@@ -72,6 +72,9 @@ public partial class App : Application
         try
         {
             _service = new WayfarerService();
+            // WAYFARER_THEME lets automated UI checks show a theme without changing the saved setting.
+            var themeOverride = Environment.GetEnvironmentVariable("WAYFARER_THEME");
+            Theme.Apply(string.IsNullOrWhiteSpace(themeOverride) ? _service.Config.Theme : themeOverride);
             // Keep the Run entry pointing at this copy of the app (it may have moved or been reinstalled).
             AutoStart.Set(_service.Config.StartWithWindows);
             _tray = new TrayIcon(_service, ShowMainWindow, Quit);
@@ -84,6 +87,8 @@ public partial class App : Application
             // Lets automated UI checks open the add-folder dialog without clicking.
             if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "add" && _window is not null)
                 new PairDialog(_service, null) { Owner = _window }.Show();
+            // And lets them flip the Light / Dark switch the way a click would.
+            if (Environment.GetEnvironmentVariable("WAYFARER_UI_TEST") == "theme") _window?.SwitchTheme(Theme.Dark);
         }
         catch (Exception ex)
         {
