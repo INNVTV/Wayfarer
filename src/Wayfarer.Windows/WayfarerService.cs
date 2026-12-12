@@ -161,7 +161,7 @@ public sealed class WayfarerService : IAsyncDisposable
     }
 
     static AzureBlobRemoteStore Store(SyncPairConfig pair, string accountKey) =>
-        new(pair.AccountName, accountKey.Trim(), pair.Container, pair.Prefix, pair.EndpointSuffix);
+        new(pair.AccountName, accountKey.Trim(), pair.Container, pair.Prefix, pair.EndpointSuffix, maxRetries: 1);
 
     public Task CreateContainerAsync(SyncPairConfig pair, string accountKey, CancellationToken ct = default) =>
         Store(pair, accountKey).CreateContainerAsync(ct);

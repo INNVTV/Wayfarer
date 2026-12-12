@@ -104,7 +104,7 @@
             <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
             <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Padding" Value="8,3"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -134,7 +134,7 @@
             <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
             <Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Padding" Value="8,3"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>

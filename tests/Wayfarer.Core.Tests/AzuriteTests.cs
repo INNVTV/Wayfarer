@@ -142,3 +142,17 @@ public class AzuriteTests
         Assert.Empty(left);
     }
 }
+
+public class AzureErrorTests
+{
+    [Fact]
+    public async Task Unreachable_account_gives_a_short_reason()
+    {
+        var store = new AzureBlobRemoteStore("nosuchaccount", Convert.ToBase64String(new byte[64]), "c",
+            serviceUri: new Uri("http://127.0.0.1:9"), maxRetries: 1);
+        var e = await Assert.ThrowsAsync<RemoteUnavailableException>(() => store.TestAsync(default));
+        Assert.StartsWith("Cannot reach the storage account: ", e.Message);
+        Assert.DoesNotContain("Retry failed", e.Message);
+        Assert.True(e.Message.Length < 160, e.Message);
+    }
+}

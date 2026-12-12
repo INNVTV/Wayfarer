@@ -16,12 +16,12 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
     readonly string _prefix;
 
     public AzureBlobRemoteStore(string accountName, string accountKey, string container, string? prefix = null,
-        string endpointSuffix = "core.windows.net", Uri? serviceUri = null)
+        string endpointSuffix = "core.windows.net", Uri? serviceUri = null, int maxRetries = 4)
     {
         var service = serviceUri ?? new Uri($"https://{accountName}.blob.{endpointSuffix}");
         var uri = new Uri(service.AbsoluteUri.TrimEnd('/') + "/" + container);
         var options = new BlobClientOptions();
-        options.Retry.MaxRetries = 4;
+        options.Retry.MaxRetries = maxRetries;
         options.Retry.NetworkTimeout = TimeSpan.FromMinutes(5);
         _container = new BlobContainerClient(uri, new StorageSharedKeyCredential(accountName, accountKey), options);
         _prefix = string.IsNullOrWhiteSpace(prefix) ? "" : prefix.Trim('/') + "/";
@@ -175,19 +175,31 @@ public sealed class AzureBlobRemoteStore : IRemoteStore
         catch (Exception e) when (e is not OperationCanceledException and not RemoteNotFoundException) { throw Translate(e, sourcePath); }
     }
 
+    /// <summary>The underlying cause in one short line (the SDK wraps it in retry summaries).</summary>
+    static string Reason(Exception ex)
+    {
+        while (true)
+        {
+            if (ex is AggregateException { InnerExceptions.Count: > 0 } aggregate) ex = aggregate.InnerExceptions[0];
+            else if (ex.InnerException is not null && ex is not RequestFailedException { Status: > 0 }) ex = ex.InnerException;
+            else break;
+        }
+        return ex.Message.Split('\n')[0].Trim();
+    }
+
     static Exception Translate(Exception ex, string path)
     {
         if (ex is not RequestFailedException e)
             return ex is RemotePreconditionFailedException or RemoteNotFoundException or RemoteUnavailableException or UnauthorizedAccessException
                 ? ex
-                : new RemoteUnavailableException("Cannot reach the storage account: " + ex.Message, ex);
+                : new RemoteUnavailableException("Cannot reach the storage account: " + Reason(ex), ex);
         return e.Status switch
         {
             412 or 409 => new RemotePreconditionFailedException($"{path}: changed in the container ({e.ErrorCode})", e),
             404 when e.ErrorCode == "ContainerNotFound" => new RemoteContainerMissingException("The container does not exist in this storage account.", e),
             404 => new RemoteNotFoundException($"{path}: not found in the container ({e.ErrorCode})", e),
             403 => new UnauthorizedAccessException("Azure rejected the account name or key (403 " + e.ErrorCode + ").", e),
-            0 or >= 500 => new RemoteUnavailableException("Cannot reach the storage account: " + e.Message.Split('\n')[0], e),
+            0 or >= 500 => new RemoteUnavailableException("Cannot reach the storage account: " + Reason(e), e),
             _ => new IOException($"Azure Blob Storage error {e.Status} {e.ErrorCode} for {path}", e),
         };
     }
