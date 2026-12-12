@@ -72,8 +72,8 @@ saved. They are never written as plain text, never logged, and only travel to Az
 
 ### Everything at a glance from the taskbar
 
-Click the Wayfarer icon in the notification area for a small panel with every folder, what is
-happening now, recent activity and the main actions. Right-click it to open the full window. The icon itself carries a badge when
+Right-click the Wayfarer icon in the notification area for a small panel with every folder, what
+is happening now, recent activity and the main actions. A left click opens the full window. The icon itself carries a badge when
 Wayfarer is syncing, paused, waiting for you or has a problem.
 
 <p align="center">

@@ -29,16 +29,11 @@ sealed class TrayIcon : IDisposable
             Text = "Wayfarer",
             Visible = true,
         };
-        // Left click opens the panel above the notification area; right click or a double-click opens the full window.
-        // Windows reports tray clicks by role (primary, secondary), so with "switch primary and secondary buttons"
-        // turned on the roles are mapped back to the physical buttons the user means by left and right.
+        // Right click opens the panel above the notification area; left click or a double-click opens the full window.
         _icon.MouseClick += (_, e) =>
         {
-            var swapped = Forms.SystemInformation.MouseButtonsSwapped;
-            var left = swapped ? Forms.MouseButtons.Right : Forms.MouseButtons.Left;
-            var right = swapped ? Forms.MouseButtons.Left : Forms.MouseButtons.Right;
-            if (e.Button == left) flyout();
-            else if (e.Button == right) _open();
+            if (e.Button == Forms.MouseButtons.Right) flyout();
+            else if (e.Button == Forms.MouseButtons.Left) _open();
         };
         _icon.MouseDoubleClick += (_, _) => _open();
     }

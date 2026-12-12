@@ -106,6 +106,50 @@ public sealed class WayfarerService : IAsyncDisposable
         _protector = protector ?? new DpapiProtector();
         _iconResource = iconResource ?? (Environment.ProcessPath + ",0");
         Config = _store.Load();
+        LoadActivity();
+    }
+
+    // ---- Recent activity is remembered across restarts (file names and times only, no content) ----
+    sealed record SavedActivity(string Pair, DateTimeOffset Time, ActivityKind Kind, string Path, string? Message);
+    const int SavedActivityCount = 100;
+    static readonly System.Text.Json.JsonSerializerOptions ActivityJson = new()
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+    };
+    string ActivityPath => Path.Combine(_store.Directory, "activity.json");
+    readonly object _activityFileLock = new();
+    Timer? _activitySave;
+
+    void LoadActivity()
+    {
+        try
+        {
+            if (!File.Exists(ActivityPath)) return;
+            var saved = System.Text.Json.JsonSerializer.Deserialize<List<SavedActivity>>(File.ReadAllText(ActivityPath), ActivityJson);
+            if (saved is null) return;
+            foreach (var a in saved.Take(SavedActivityCount))
+                _activity.AddLast((a.Pair, new SyncActivity(a.Time, a.Kind, a.Path, a.Message)));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+    }
+
+    void SaveActivity()
+    {
+        List<SavedActivity> items;
+        lock (_lock)
+            items = _activity.Take(SavedActivityCount)
+                .Select(a => new SavedActivity(a.Pair, a.Activity.Time, a.Activity.Kind, a.Activity.Path, a.Activity.Message)).ToList();
+        try
+        {
+            lock (_activityFileLock)
+            {
+                Directory.CreateDirectory(_store.Directory);
+                var temp = ActivityPath + ".tmp";
+                File.WriteAllText(temp, System.Text.Json.JsonSerializer.Serialize(items, ActivityJson));
+                File.Move(temp, ActivityPath, true);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     public IReadOnlyList<PairHost> Hosts { get { lock (_lock) return _hosts.ToList(); } }
@@ -130,6 +174,9 @@ public sealed class WayfarerService : IAsyncDisposable
         {
             _activity.AddFirst((pair.Name, activity));
             while (_activity.Count > 300) _activity.RemoveLast();
+            // Written a moment later, so a burst of file changes costs one write.
+            _activitySave ??= new Timer(_ => SaveActivity());
+            _activitySave.Change(2000, Timeout.Infinite);
         }
         Raise();
     }
@@ -244,5 +291,12 @@ public sealed class WayfarerService : IAsyncDisposable
     {
         foreach (var host in Hosts) await host.DisposeAsync();
         lock (_lock) _hosts.Clear();
+        Timer? timer;
+        lock (_lock) { timer = _activitySave; _activitySave = null; }
+        if (timer is not null)
+        {
+            await timer.DisposeAsync();
+            SaveActivity();
+        }
     }
 }

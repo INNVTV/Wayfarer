@@ -112,7 +112,7 @@ public sealed class ActivityVm
         return new ActivityVm
         {
             Time = a.Time.LocalDateTime.ToString("HH:mm:ss"), Kind = kind, Text = text, Brush = Theme.Get(key),
-            Short = name, ShortTime = a.Time.LocalDateTime.ToString("t"),
+            Short = name, ShortTime = a.Time.LocalDateTime.Date == DateTime.Today ? a.Time.LocalDateTime.ToString("t") : a.Time.LocalDateTime.ToString("MMM d"),
         };
     }
 }

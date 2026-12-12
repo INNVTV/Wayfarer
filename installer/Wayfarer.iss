@@ -4,7 +4,7 @@
 
 #define AppVersion GetEnv("WAYFARER_VERSION")
 #if AppVersion == ""
-  #define AppVersion "1.0.3"
+  #define AppVersion "1.0.4"
 #endif
 
 [Setup]
