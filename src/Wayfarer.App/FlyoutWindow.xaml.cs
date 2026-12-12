@@ -91,10 +91,16 @@ public partial class FlyoutWindow : Window
         var allPaused = hosts.Count > 0 && hosts.All(h => h.Config.Paused);
         PauseAll.Content = allPaused ? "Resume" : "Pause";
         PauseAll.Visibility = hosts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SyncAll.Visibility = hosts.Count > 0 && !allPaused ? Visibility.Visible : Visibility.Collapsed;
 
         var recent = _service.RecentActivity.Take(4).Select(a => ActivityVm.From(a.Pair, a.Activity)).ToList();
         RecentList.ItemsSource = recent;
         RecentPanel.Visibility = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void SyncAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var h in _service.Hosts) h.Runner?.SyncNow();
     }
 
     void PauseAll_Click(object sender, RoutedEventArgs e)

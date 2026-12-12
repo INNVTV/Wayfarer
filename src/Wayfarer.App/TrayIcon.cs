@@ -12,7 +12,6 @@ sealed class TrayIcon : IDisposable
 {
     readonly WayfarerService _service;
     readonly Forms.NotifyIcon _icon;
-    readonly Forms.ContextMenuStrip _menu;
     readonly Action _open;
     readonly Action _quit;
     readonly Dictionary<string, Drawing.Icon> _icons = new();
@@ -24,24 +23,24 @@ sealed class TrayIcon : IDisposable
         _service = service;
         _open = open;
         _quit = quit;
-        _menu = new Forms.ContextMenuStrip
-        {
-            Renderer = new Forms.ToolStripProfessionalRenderer(new ThemeColors()) { RoundedEdges = false },
-            ShowImageMargin = false,
-            Font = new Drawing.Font("Segoe UI", 9.5f),
-        };
-        _menu.Opening += (_, _) => BuildMenu();
         _icon = new Forms.NotifyIcon
         {
             Icon = IconFor(""),
             Text = "Wayfarer",
-            ContextMenuStrip = _menu,
             Visible = true,
         };
-        // Left click opens the panel above the notification area; double-click opens the full window.
-        _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) flyout(); };
-        _icon.MouseDoubleClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) _open(); };
-        BuildMenu();
+        // Left click opens the panel above the notification area; right click or a double-click opens the full window.
+        // Windows reports tray clicks by role (primary, secondary), so with "switch primary and secondary buttons"
+        // turned on the roles are mapped back to the physical buttons the user means by left and right.
+        _icon.MouseClick += (_, e) =>
+        {
+            var swapped = Forms.SystemInformation.MouseButtonsSwapped;
+            var left = swapped ? Forms.MouseButtons.Right : Forms.MouseButtons.Left;
+            var right = swapped ? Forms.MouseButtons.Left : Forms.MouseButtons.Right;
+            if (e.Button == left) flyout();
+            else if (e.Button == right) _open();
+        };
+        _icon.MouseDoubleClick += (_, _) => _open();
     }
 
     /// <summary>The badge to show for the overall state: "" (none), "busy", "paused", "warn" or "err".</summary>
@@ -125,44 +124,6 @@ sealed class TrayIcon : IDisposable
         return bitmap;
     }
 
-    void BuildMenu()
-    {
-        _menu.Items.Clear();
-        _menu.BackColor = Theme.Drawing("Panel");
-        _menu.ForeColor = Theme.Drawing("Text");
-        var open = new Forms.ToolStripMenuItem("Open Wayfarer", null, (_, _) => _open());
-        open.Font = new Drawing.Font(_menu.Font, Drawing.FontStyle.Bold);
-        _menu.Items.Add(open);
-        var hosts = _service.Hosts;
-        if (hosts.Count > 0) _menu.Items.Add(new Forms.ToolStripSeparator());
-        foreach (var host in hosts)
-        {
-            var (text, _) = Theme.Describe(host);
-            var path = host.Config.LocalPath;
-            _menu.Items.Add(new Forms.ToolStripMenuItem($"{host.Config.Name}   ({text})", null, (_, _) =>
-            {
-                try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
-                catch { }
-            }));
-        }
-        if (hosts.Count > 0)
-        {
-            _menu.Items.Add(new Forms.ToolStripSeparator());
-            _menu.Items.Add(new Forms.ToolStripMenuItem("Sync all now", null, (_, _) =>
-            {
-                foreach (var h in _service.Hosts) h.Runner?.SyncNow();
-            }));
-            var allPaused = hosts.All(h => h.Config.Paused);
-            _menu.Items.Add(new Forms.ToolStripMenuItem(allPaused ? "Resume syncing" : "Pause syncing", null, (_, _) =>
-            {
-                foreach (var h in _service.Hosts) _service.SetPaused(h.Config.Id, !allPaused);
-            }));
-        }
-        _menu.Items.Add(new Forms.ToolStripSeparator());
-        _menu.Items.Add(new Forms.ToolStripMenuItem("Quit Wayfarer", null, (_, _) => _quit()));
-        foreach (Forms.ToolStripItem item in _menu.Items) item.ForeColor = Theme.Drawing("Text");
-    }
-
     /// <summary>Updates the tooltip and raises a notification when a folder newly needs the user.</summary>
     public void Refresh()
     {
@@ -196,28 +157,5 @@ sealed class TrayIcon : IDisposable
     {
         _icon.Visible = false;
         _icon.Dispose();
-        _menu.Dispose();
-    }
-
-    /// <summary>Menu colours that follow the current theme.</summary>
-    sealed class ThemeColors : Forms.ProfessionalColorTable
-    {
-        static Drawing.Color Background => Theme.Drawing("Panel");
-        static Drawing.Color Selected => Theme.Drawing("Hover");
-        static Drawing.Color Border => Theme.Drawing("CardBorder");
-
-        public override Drawing.Color ToolStripDropDownBackground => Background;
-        public override Drawing.Color MenuBorder => Border;
-        public override Drawing.Color MenuItemBorder => Selected;
-        public override Drawing.Color MenuItemSelected => Selected;
-        public override Drawing.Color MenuItemSelectedGradientBegin => Selected;
-        public override Drawing.Color MenuItemSelectedGradientEnd => Selected;
-        public override Drawing.Color MenuItemPressedGradientBegin => Selected;
-        public override Drawing.Color MenuItemPressedGradientEnd => Selected;
-        public override Drawing.Color ImageMarginGradientBegin => Background;
-        public override Drawing.Color ImageMarginGradientMiddle => Background;
-        public override Drawing.Color ImageMarginGradientEnd => Background;
-        public override Drawing.Color SeparatorDark => Border;
-        public override Drawing.Color SeparatorLight => Border;
     }
 }

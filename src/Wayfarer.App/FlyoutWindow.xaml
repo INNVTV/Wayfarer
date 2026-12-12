@@ -34,8 +34,12 @@
                         <TextBlock x:Name="OverallText" Text="Starting" Margin="7,0,0,0"/>
                     </StackPanel>
                 </StackPanel>
-                <Button x:Name="PauseAll" Grid.Column="2" Style="{StaticResource GhostButton}" Margin="0" VerticalAlignment="Center"
-                        Content="Pause" Click="PauseAll_Click"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SyncAll" Style="{StaticResource GhostButton}" Margin="0,0,8,0"
+                            Content="Sync now" Click="SyncAll_Click" ToolTip="Check every folder for changes now"/>
+                    <Button x:Name="PauseAll" Style="{StaticResource GhostButton}" Margin="0"
+                            Content="Pause" Click="PauseAll_Click"/>
+                </StackPanel>
             </Grid>
 
             <!-- Folders -->
