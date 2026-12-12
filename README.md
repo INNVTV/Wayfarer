@@ -1,38 +1,156 @@
-# Wayfarer
+<p align="center">
+  <img src="assets/wayfarer-256.png" width="112" alt="Wayfarer icon: a longship under sail">
+</p>
 
-Wayfarer keeps folders on your Windows PC in sync with Azure Blob Storage containers, in real time
-and in both directions. Each folder can use a different storage account. It works like any other
-folder: save, rename, move and delete as usual.
+<h1 align="center">Wayfarer</h1>
 
-- **Saves disk space.** Files can be online-only and download when you open them. In File Explorer,
-  right-click a file or folder for *Always keep on this device* or *Free up space*.
-- **Several accounts.** Every folder has its own account name, key and container.
-- **Safe.** Edits made in two places are both kept (a conflict copy), uploads never overwrite a
-  newer version in the container, and a suddenly empty side is never mirrored without asking.
-- **Stays out of the way.** Starts when you sign in and sits in the notification area. It uses no
-  drivers or shell extensions and refuses folders that OneDrive, Mountain Duck or another sync app manages.
+<p align="center">
+  Keep folders on your Windows PC in sync with Azure Blob Storage.<br>
+  Real time, both directions, and it works like any other folder.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>Download the installer</b></a>
+  &nbsp;·&nbsp; Windows 10 and 11
+  &nbsp;·&nbsp; No administrator rights needed
+</p>
+
+<p align="center">
+  <img src="docs/images/main-dark.png" width="820" alt="The Wayfarer window in dark mode with three synced folders">
+</p>
+
+## What it does
+
+You pick a folder on your PC and a container in Azure Blob Storage. From then on Wayfarer keeps the
+two the same. Save, rename, move and delete files as usual, in File Explorer or any app, and the
+changes appear in the container within a couple of seconds. Changes made in the container, by
+another PC or another tool, arrive on your PC within about 30 seconds.
+
+Wayfarer talks to Azure Blob Storage only, using a storage account name and key. There is no
+service in between and no account to create.
+
+## Features
+
+### Files that take no space until you open them
+
+Files can be online-only: they show in File Explorer with their real name and size, and download
+the moment you open them. Right-click any file or folder for **Always keep on this device** or
+**Free up space**, the same way OneDrive works.
+
+<p align="center">
+  <img src="docs/images/explorer.png" width="760" alt="A Wayfarer folder in File Explorer with status icons">
+</p>
+
+### A different storage account for every folder
+
+Each folder has its own account name, key, container and optional subfolder inside the container.
+Sync a work folder to one account and a personal archive to another, side by side.
+
+<p align="center">
+  <img src="docs/images/add-folder.png" width="520" alt="The Add a folder dialog">
+</p>
+
+### Careful with your data
+
+- **Edits in two places are both kept.** If a file changes on your PC and in the container before
+  they sync, Wayfarer keeps both and names one a conflict copy.
+- **Uploads never overwrite a newer version** in the container. Every write checks the version it
+  is replacing.
+- **A suddenly empty side is never mirrored without asking.** If many files vanish at once,
+  Wayfarer stops and asks before deleting anything.
+- **Removing a folder from Wayfarer, or uninstalling, never deletes anything from the container.**
+
+### Keys stay encrypted
+
+Account keys are encrypted with Windows data protection for your Windows account before they are
+saved. They are never written as plain text, never logged, and only travel to Azure over HTTPS.
+
+### Stays out of the way
+
+Wayfarer starts when you sign in and sits in the notification area. It uses no drivers and no
+shell extensions, and it refuses folders that OneDrive, Mountain Duck or another sync app already
+manages, so it does not interfere with them.
+
+### Light and dark
+
+Dark is the default. The sun and moon switch in the header changes to light.
+
+<p align="center">
+  <img src="docs/images/main-light.png" width="820" alt="The Wayfarer window in light mode">
+</p>
+
+## What people use it for
+
+- **A working folder backed by cheap storage.** Keep a large project archive in Blob Storage and
+  only the files you are using on the laptop's disk.
+- **The same folder on several PCs.** Point each PC at the same container and they stay in step.
+- **Getting files to and from cloud workloads.** Drop files into a folder and they are in the
+  container your Azure Functions, data pipelines or websites read from, and their output appears
+  back in the folder.
+- **Per-client or per-project storage.** One folder per storage account keeps data and billing
+  separate.
+- **An off-site copy.** Anything saved in the folder is in Azure seconds later.
 
 ## Install
 
-Download `WayfarerSetup-<version>.exe` from the [Releases](../../releases) page and run it.
-It installs for your user only and needs no administrator rights. The installer is not code-signed,
-so Windows SmartScreen may ask for confirmation (*More info*, then *Run anyway*).
+1. Download `WayfarerSetup-<version>.exe` from the [Releases](../../releases/latest) page.
+2. Run it. It installs for your user only and needs no administrator rights.
+3. The installer is not code-signed, so Windows SmartScreen may ask for confirmation. Choose
+   **More info**, then **Run anyway**.
 
-Requires Windows 10 version 2004 or later, or Windows 11 (64-bit).
+Requires Windows 10 version 2004 or later, or Windows 11, 64-bit.
 
-## Use
+## Set up a folder
 
 1. Open Wayfarer from the Start menu or its icon in the notification area.
-2. Choose **Add a folder**, pick the folder, and enter the storage account name, container and
-   account key (Azure portal: storage account, *Access keys*).
-3. Wayfarer syncs right away and keeps syncing. Local changes upload within a couple of seconds;
-   changes made in the container arrive within about 30 seconds.
+2. Choose **Add a folder** and pick the folder on your PC.
+3. Enter the storage account name, the container and the account key. In the Azure portal the key
+   is under the storage account's **Access keys**.
+4. Choose whether files may be online-only or everything is always kept on the PC.
 
-Account keys are encrypted for your Windows account and never stored as plain text.
+Wayfarer syncs right away and keeps syncing. If the folder and the container both already hold
+files, they are merged, and nothing is deleted on the first sync.
 
-Removing a folder from Wayfarer, or uninstalling, never deletes anything from the container.
-Downloaded files stay on the PC; online-only files are removed from the PC.
+## Good to know
 
-## Develop
+- **Empty folders.** Blob Storage has no real folders, so Wayfarer stores an empty folder as a
+  zero byte blob with the folder's name. Azure's own tools use the same convention. Leave these
+  markers in place.
+- **Account keys are powerful.** A storage account key gives full access to the whole account.
+  Consider a storage account used only for the folders you sync.
+- **Another PC.** Keys are tied to your Windows account on one PC. Enter the key again when you
+  set Wayfarer up elsewhere.
+- **Names Windows cannot store.** Blobs whose names are not valid Windows file names are skipped
+  and listed as notes.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## How it works
+
+```mermaid
+flowchart LR
+    A[Your folder] <-->|file changes, within seconds| B(Wayfarer sync engine)
+    B <-->|HTTPS, account name and key| C[(Azure Blob Storage container)]
+    B --- D[Local state database]
+    A --- E[Windows Cloud Files: online-only files and status icons]
+```
+
+Wayfarer compares three things for every file: what is on the PC, what is in the container, and
+what both looked like after the last sync. That tells it which side changed, so it knows what to
+upload, what to download and when both changed. The design is described in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Build from source
+
+Requires the .NET 10 SDK on Windows.
+
+```
+dotnet test tests/Wayfarer.Core.Tests
+dotnet test tests/Wayfarer.Windows.Tests
+dotnet publish src/Wayfarer.App -c Release -r win-x64 --self-contained -o publish
+```
+
+The installer is built with Inno Setup from `installer/Wayfarer.iss`. Every push runs the tests on
+Linux and Windows, builds the installer, and installs, runs and uninstalls it.
+
+## Licence
+
+[MIT](LICENSE)
