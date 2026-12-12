@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Wayfarer.Core/Wayfarer.Core.csproj" />
+    <Project Path="src/Wayfarer.Windows/Wayfarer.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Wayfarer.Core.Tests/Wayfarer.Core.Tests.csproj" />
+    <Project Path="tests/Wayfarer.Windows.Tests/Wayfarer.Windows.Tests.csproj" />
   </Folder>
 </Solution>

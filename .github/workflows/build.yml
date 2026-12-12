@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core tests (Linux + Azurite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Start Azurite
+        run: |
+          npm install -g azurite
+          nohup azurite-blob --silent --skipApiVersionCheck --inMemoryPersistence > azurite.log 2>&1 &
+          sleep 5
+      - name: Test
+        env:
+          WAYFARER_AZURITE: "1"
+        run: dotnet test tests/Wayfarer.Core.Tests --logger "console;verbosity=normal"
+
+  windows:
+    name: Windows tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Core tests
+        run: dotnet test tests/Wayfarer.Core.Tests
+      - name: Cloud Files tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Wayfarer.Windows.Tests --logger "trx;LogFileName=windows.trx" --logger "console;verbosity=detailed" --results-directory results
+          $code = $LASTEXITCODE
+          # Surface failures as annotations so they can be read without downloading logs.
+          [xml]$trx = Get-Content results/windows.trx
+          foreach ($r in $trx.TestRun.Results.UnitTestResult) {
+            $text = ($r.Output.ErrorInfo.Message + " | " + $r.Output.StdOut) -replace "`r?`n", " // "
+            if ($text.Length -gt 3500) { $text = $text.Substring(0, 3500) }
+            if ($r.outcome -ne "Passed") { Write-Output "::error title=$($r.testName)::$text" }
+            else { Write-Output "::notice title=$($r.testName)::passed $text" }
+          }
+          exit $code
