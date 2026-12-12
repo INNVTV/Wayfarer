@@ -90,14 +90,6 @@ Wayfarer starts when you sign in and sits in the notification area. It uses no d
 shell extensions, and it refuses folders that OneDrive, Mountain Duck or another sync app already
 manages, so it does not interfere with them.
 
-### Light and dark
-
-Dark is the default. The sun and moon switch in the header changes to light.
-
-<p align="center">
-  <img src="docs/images/main-light.png" width="820" alt="The Wayfarer window in light mode">
-</p>
-
 ## What people use it for
 
 - **A working folder backed by cheap storage.** Keep a large project archive in Blob Storage and
