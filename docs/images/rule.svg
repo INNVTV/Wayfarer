@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 17" preserveAspectRatio="none" width="100" height="17">
-  <!-- A hairline divider that matches GitHub's heading rules in light and dark mode -->
-  <rect y="8" width="100" height="1" fill="#8a9cae" fill-opacity="0.27"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 21" preserveAspectRatio="none" width="100" height="21">
+  <!-- A hairline divider that matches GitHub's heading rules in light and dark mode.
+       It sits a little below the middle so a line of text looks centred between two of them. -->
+  <rect y="12" width="100" height="1" fill="#8a9cae" fill-opacity="0.27"/>
 </svg>
