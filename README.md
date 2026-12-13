@@ -22,7 +22,7 @@
 ## What it does
 
 <p align="center">
-  <img src="docs/images/folder-to-cloud.svg" width="320" alt="A folder carrying the Wayfarer longship, with arrows going to and from a cloud">
+  <img src="docs/images/folder-to-cloud.svg" width="320" alt="A folder with the Wayfarer icon, with arrows going to and from a cloud">
 </p>
 
 Wayfarer links a folder on your Windows PC to a container in Azure Blob Storage and keeps the two
