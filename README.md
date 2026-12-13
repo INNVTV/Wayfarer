@@ -10,13 +10,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/images/rule.svg" width="100%" height="17" alt=""><br>
   <a href="../../releases/latest"><b>Download the installer</b></a>
-  &nbsp;·&nbsp; Windows 10 and 11
-  &nbsp;·&nbsp; No administrator rights needed
-</p>
-
-<p align="center">
-  <img src="docs/images/main-dark.png" width="820" alt="The Wayfarer window in dark mode with three synced folders">
+  &nbsp;·&nbsp; Windows 10 and 11<br>
+  <img src="docs/images/rule.svg" width="100%" height="17" alt="">
 </p>
 
 ## What it does
@@ -29,6 +26,10 @@ Wayfarer links a folder on your Windows PC to a container in Azure Blob Storage 
 the same. Open, save, rename and delete files in File Explorer the way you always do, and the
 container follows within seconds. Changes made in the container, by another PC or another tool,
 arrive on your PC within about 30 seconds.
+
+<p align="center">
+  <img src="docs/images/main-dark.png" width="820" alt="The Wayfarer window in dark mode with three synced folders">
+</p>
 
 It gives a blob container everything you expect from a synced folder: status icons in File
 Explorer, online-only files that download when you open them, Free up space, and a tray icon that
