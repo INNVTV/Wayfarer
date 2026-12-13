@@ -5,8 +5,8 @@
 <h1 align="center">Wayfarer</h1>
 
 <p align="center">
-  Keep folders on your Windows PC in sync with Azure Blob Storage.<br>
-  Real time, both directions, and it works like any other folder.
+  <b>Azure Blob Storage, as a folder on your desktop.</b><br>
+  The OneDrive experience, on your own storage account.
 </p>
 
 <p align="center">
@@ -21,10 +21,20 @@
 
 ## What it does
 
-You pick a folder on your PC and a container in Azure Blob Storage. From then on Wayfarer keeps the
-two the same. Save, rename, move and delete files as usual, in File Explorer or any app, and the
-changes appear in the container within a couple of seconds. Changes made in the container, by
-another PC or another tool, arrive on your PC within about 30 seconds.
+<p align="center">
+  <img src="docs/images/folder-to-cloud.svg" width="320" alt="A folder carrying the Wayfarer longship, with arrows going to and from a cloud">
+</p>
+
+Wayfarer links a folder on your Windows PC to a container in Azure Blob Storage and keeps the two
+the same. Open, save, rename and delete files in File Explorer the way you always do, and the
+container follows within seconds. Changes made in the container, by another PC or another tool,
+arrive on your PC within about 30 seconds.
+
+It gives a blob container everything you expect from a synced folder: status icons in File
+Explorer, online-only files that download when you open them, Free up space, and a tray icon that
+shows what is happening. The difference is where the files live: in a storage account you own and
+control, as ordinary blobs any Azure tool can read. A container far bigger than your disk still
+fits on your desktop.
 
 Wayfarer talks to Azure Blob Storage only, using a storage account name and key. There is no
 service in between and no account to create.
@@ -136,14 +146,6 @@ files, they are merged, and nothing is deleted on the first sync.
   and listed as notes.
 
 ## How it works
-
-```mermaid
-flowchart LR
-    A[Your folder] <-->|file changes, within seconds| B(Wayfarer sync engine)
-    B <-->|HTTPS, account name and key| C[(Azure Blob Storage container)]
-    B --- D[Local state database]
-    A --- E[Windows Cloud Files: online-only files and status icons]
-```
 
 Wayfarer compares three things for every file: what is on the PC, what is in the container, and
 what both looked like after the last sync. That tells it which side changed, so it knows what to

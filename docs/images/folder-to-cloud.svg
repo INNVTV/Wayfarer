@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" width="320" height="100" role="img" aria-label="A folder carrying a longship, with arrows going to and from a cloud">
+  <!-- A folder on your PC (the longship is Wayfarer) kept in sync, both ways, with Azure Blob Storage -->
+  <defs>
+    <mask id="ship" maskUnits="userSpaceOnUse" x="8" y="4" width="92" height="92">
+      <rect x="8" y="4" width="92" height="92" fill="#fff"/>
+      <g transform="translate(31 32.75) scale(0.1797)" fill="#000">
+        <rect x="121" y="34" width="14" height="118" rx="5"/>
+        <path d="M70 50 Q128 40 186 50 Q218 92 190 134 Q128 146 66 134 Q98 92 70 50 Z"/>
+        <path fill-rule="evenodd" d="M26 146 Q24 122 12 108 Q40 108 52 146 H204 Q216 108 244 108 Q232 122 230 146 Q226 190 186 214 H70 Q30 190 26 146 Z M95 180 a11 11 0 1 0 -22 0 a11 11 0 1 0 22 0 Z M139 184 a11 11 0 1 0 -22 0 a11 11 0 1 0 22 0 Z M183 180 a11 11 0 1 0 -22 0 a11 11 0 1 0 22 0 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#ship)">
+    <path transform="translate(8 4) scale(3.8333)" fill="#B8892B" d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4.200c.7 0 1.300.3 1.800.8L12 6.500h7.500A2.500 2.500 0 0 1 22 9v8.500a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17.500Z"/>
+  </g>
+  <path transform="translate(228 8) scale(3.5)" fill="#7A68A6" d="M7 19a5 5 0 0 1-.7-9.950A6 6 0 0 1 17.900 10.050 4.500 4.500 0 0 1 17.500 19Z"/>
+  <g fill="none" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 28H214" stroke="#B8892B" stroke-dasharray="1 9"/>
+    <path d="M205 22l9 6-9 6" stroke="#B8892B"/>
+    <path d="M214 72H108" stroke="#7A68A6" stroke-dasharray="1 9"/>
+    <path d="M117 66l-9 6 9 6" stroke="#7A68A6"/>
+  </g>
+</svg>
