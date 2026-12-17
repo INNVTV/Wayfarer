@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Wayfarer icon: a longship under a billowing sail, soft gold on dark purple with a gold rim -->
+  <rect x="8.0" y="8.0" width="240" height="240" rx="56" fill="#24123F" stroke="#B8892B" stroke-width="8"/>
+  <g transform="translate(40.96 40.96) scale(0.68)">
+    <g transform="translate(256 0) scale(-1 1)">
+      <g fill="#E9C46A">
+        <rect x="121" y="34" width="14" height="118" rx="5"/>
+        <path d="M70 50 Q128 40 186 50 Q218 92 190 134 Q128 146 66 134 Q98 92 70 50 Z"/>
+        <path d="M26 146 Q24 122 12 108 Q40 108 52 146 H204 Q216 108 244 108 Q232 122 230 146 Q226 190 186 214 H70 Q30 190 26 146 Z"/>
+      </g>
+      <g fill="#24123F"><circle cx="84" cy="180" r="11"/><circle cx="128" cy="184" r="11"/><circle cx="172" cy="180" r="11"/></g>
+      <g fill="none" stroke="#24123F" stroke-width="10"><path d="M103 42 Q133 92 101 142"/><path d="M152 42 Q184 92 154 142"/></g>
+    </g>
+  </g>
+</svg>
