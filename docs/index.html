@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfarer: Azure Blob Storage, as a folder on your desktop</title>
+<meta name="description" content="Wayfarer keeps a folder on your Windows PC in sync with a container in Azure Blob Storage. The OneDrive experience, on your own storage account. Free and open source.">
+<meta property="og:title" content="Wayfarer">
+<meta property="og:description" content="Azure Blob Storage, as a folder on your desktop. Free for Windows 10 and 11.">
+<meta property="og:image" content="https://innvtv.github.io/Wayfarer/images/site-dark.png">
+<link rel="icon" href="images/wayfarer.svg" type="image/svg+xml">
+<style>
+  :root {
+    color-scheme: dark;
+    --hero: #24123F; --hero-2: #2F1A52; --gold: #E9C46A; --gold-deep: #B8892B;
+    --bg: #191919; --bg-2: #141414; --card: #222222; --border: #333333;
+    --text: #EDEDED; --muted: #A0A0A0; --accent: #E0B95A; --accent-soft: #2B2617;
+    --rule: rgba(255, 255, 255, .08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* Top bar, sitting on the purple hero */
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; color: #F3ECFF; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  .brand span { font-weight: 700; letter-spacing: .32em; font-size: 15px; color: var(--gold); }
+  .bar nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  .bar nav a { text-decoration: none; opacity: .82; }
+  .bar nav a:hover { opacity: 1; }
+
+  /* Hero */
+  .hero {
+    background:
+      radial-gradient(900px 420px at 50% 0%, rgba(233,196,106,.14), transparent 70%),
+      radial-gradient(700px 500px at 85% 30%, rgba(122,104,166,.30), transparent 70%),
+      linear-gradient(180deg, var(--hero-2), var(--hero));
+    color: #F3ECFF; padding-bottom: 210px; position: relative;
+  }
+  .hero-inner { text-align: center; padding: 56px 0 0; }
+  .hero .icon { width: 120px; height: 120px; margin: 0 auto 30px; filter: drop-shadow(0 14px 30px rgba(0,0,0,.45)); }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.1; margin: 0 auto 16px; max-width: 14em; font-weight: 700; letter-spacing: -.015em; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero .lede { font-size: 20px; color: #CFC3E6; margin: 0 auto 38px; max-width: 34em; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 650;
+    border-radius: 12px; padding: 16px 28px; font-size: 18px; transition: transform .12s, box-shadow .12s, background .12s;
+  }
+  .btn svg { width: 20px; height: 20px; }
+  .btn-gold { background: var(--gold); color: #24123F; box-shadow: 0 10px 28px rgba(233,196,106,.28), inset 0 -2px 0 rgba(0,0,0,.12); }
+  .btn-gold:hover { background: #F0D184; transform: translateY(-1px); }
+  .btn-ghost { color: #F3ECFF; border: 1px solid rgba(255,255,255,.22); }
+  .btn-ghost:hover { background: rgba(255,255,255,.06); }
+  .meta { margin-top: 18px; font-size: 14px; color: #A898C8; }
+  .meta b { color: #CFC3E6; font-weight: 600; }
+
+  /* Screenshot overlapping the hero */
+  .shot { margin: -190px auto 0; max-width: 900px; position: relative; }
+  .shot img { width: 100%; height: auto; }
+
+  section { padding: 84px 0; }
+  .kicker { text-transform: uppercase; letter-spacing: .2em; font-size: 13px; font-weight: 700; color: var(--accent); margin: 0 0 12px; }
+  h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.2; margin: 0 0 16px; letter-spacing: -.01em; }
+  .center { text-align: center; }
+  .sub { color: var(--muted); max-width: 40em; margin: 0 auto; font-size: 18px; }
+
+  /* What it does */
+  .what { display: grid; grid-template-columns: 380px 1fr; gap: 56px; align-items: center; }
+  section.first { padding-top: 64px; }
+  .what p { color: var(--muted); font-size: 18px; margin: 0 0 14px; }
+  .what p strong { color: var(--text); font-weight: 600; }
+
+  /* Features */
+  .features { background: var(--bg-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px 22px; }
+  .card .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 16px; }
+  .card .ic svg { width: 22px; height: 22px; }
+  .card h3 { font-size: 18px; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+
+  /* Install */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 44px; counter-reset: s; }
+  .step { position: relative; padding-top: 58px; }
+  .step::before {
+    counter-increment: s; content: counter(s); position: absolute; top: 0; left: 0;
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--hero); color: var(--gold); font-weight: 700; border: 2px solid var(--gold-deep);
+  }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .note { margin-top: 34px; font-size: 14.5px; color: var(--muted); text-align: center; }
+
+  /* Closing band */
+  .sail { background: linear-gradient(180deg, var(--hero-2), var(--hero)); color: #F3ECFF; text-align: center; padding: 76px 0; }
+  .sail h2 { color: #F3ECFF; }
+  .sail p { color: #CFC3E6; margin: 0 0 30px; font-size: 18px; }
+
+  footer { padding: 30px 0 40px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .what { grid-template-columns: 1fr; gap: 28px; }
+    .what .viz { max-width: 300px; margin: 0 auto; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .bar nav .hide-sm { display: none; }
+    .hero { padding-bottom: 120px; }
+    .shot { margin-top: -100px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#"><img src="images/wayfarer.svg" alt=""><span>WAYFARER</span></a>
+      <nav>
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#install">Install</a>
+        <a href="https://github.com/INNVTV/Wayfarer">GitHub</a>
+      </nav>
+    </div>
+
+    <div class="hero-inner">
+      <img class="icon" src="images/wayfarer.svg" alt="Wayfarer icon: a longship under sail">
+      <h1>Azure Blob Storage, as a folder on <em>your desktop</em>.</h1>
+      <p class="lede">The OneDrive experience, on your own storage account.</p>
+      <div class="cta">
+        <a class="btn btn-gold download" href="https://github.com/INNVTV/Wayfarer/releases/latest">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/INNVTV/Wayfarer">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+      <div class="meta"><b class="version">Latest release</b> &nbsp;·&nbsp; Windows 10 and 11 &nbsp;·&nbsp; Free and open source</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="shot">
+    <img class="dark" src="images/site-dark.png" width="956" height="743" alt="The Wayfarer window in dark mode with three synced folders">
+  </div>
+</div>
+
+<section class="first">
+  <div class="wrap what">
+    <img class="viz" src="images/folder-to-cloud.svg" width="380" alt="A folder with the Wayfarer icon, with arrows going to and from a cloud">
+    <div>
+      <p class="kicker">What it does</p>
+      <h2>Link a folder to a container. Wayfarer keeps them in sync.</h2>
+      <p>Open, save, rename and delete files in File Explorer, and the container updates within seconds. Changes made in Azure arrive on your PC about 30 seconds later.</p>
+      <p>Your files live <strong>in a storage account you own</strong>, as ordinary blobs any Azure tool can read. No service in between, no account to create.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="center">
+      <p class="kicker">Features</p>
+      <h2>Everything you expect from a synced folder</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></svg></div>
+        <h3>Online-only files</h3>
+        <p>Files show with their real name and size and download the moment you open them. Free up space whenever you like.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></svg></div>
+        <h3>An account per folder</h3>
+        <p>Each folder has its own storage account, container and key. Work and personal, side by side.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Careful with your data</h3>
+        <p>Conflicting edits are both kept, uploads never overwrite newer versions, and mass deletes always ask first.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h3>Keys stay encrypted</h3>
+        <p>Account keys are protected by Windows for your account, never logged, and only sent to Azure over HTTPS.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M15 13h3"/></svg></div>
+        <h3>At a glance from the taskbar</h3>
+        <p>A tray panel shows every folder, what is happening now and recent activity. The icon tells you when to look.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M5 12H2M22 12h-3"/><circle cx="12" cy="13" r="7"/><path d="M12 13V10"/></svg></div>
+        <h3>Stays out of the way</h3>
+        <p>Starts when you sign in. No drivers, no shell extensions, and it never touches folders another sync app manages.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="center">
+      <p class="kicker">Install</p>
+      <h2>Up and sailing in a minute</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Download and run</h3>
+        <p>Installs for your user only. No administrator rights needed.</p>
+      </div>
+      <div class="step">
+        <h3>Add a folder</h3>
+        <p>Pick a folder, then enter the storage account name, container and key from the Azure portal.</p>
+      </div>
+      <div class="step">
+        <h3>Use it like any folder</h3>
+        <p>Wayfarer syncs right away and keeps syncing. Existing files on both sides are merged, never deleted.</p>
+      </div>
+    </div>
+    <p class="note">The installer is not code-signed yet, so Windows SmartScreen may ask: choose <b>More info</b>, then <b>Run anyway</b>. Requires Windows 10 version 2004 or later, or Windows 11, 64-bit.</p>
+  </div>
+</section>
+
+<section class="sail">
+  <div class="wrap">
+    <h2>Set sail with your own storage</h2>
+    <p>Free, open source, and yours to keep.</p>
+    <a class="btn btn-gold download" href="https://github.com/INNVTV/Wayfarer/releases/latest">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>
+      Download for Windows
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Made by <a href="https://github.com/INNVTV">INNVTV</a> · <a href="https://github.com/INNVTV/Wayfarer/blob/main/LICENSE">MIT licence</a></span>
+    <span><a href="https://github.com/INNVTV/Wayfarer">Source on GitHub</a> · <a href="https://github.com/INNVTV/Wayfarer/releases">All releases</a></span>
+  </div>
+</footer>
+
+<script>
+
+  // Point the download buttons straight at the latest installer. If GitHub cannot be
+  // reached, they keep linking to the latest release page, which always works.
+  fetch('https://api.github.com/repos/INNVTV/Wayfarer/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel) return;
+      var exe = (rel.assets || []).find(function (a) { return /\.exe$/i.test(a.name); });
+      if (exe) document.querySelectorAll('a.download').forEach(function (a) { a.href = exe.browser_download_url; });
+      document.querySelector('.version').textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>
